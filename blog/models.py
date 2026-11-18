@@ -5,10 +5,16 @@ from django.contrib.auth.models import User
 from django.urls import reverse
 from django.utils.text import slugify
 import os
-import re
 from PIL import Image as ImagePackage
 from django_resized import ResizedImageField
-# Managers
+
+
+def image_upload_path(instance, filename):
+    today = date.today().strftime('%Y/%m/%d')
+    post_title = instance.post.title
+    filename_slug = slugify(post_title, allow_unicode=True)
+    extension = os.path.splitext(filename)[1].lower()
+    return f"post_images/{today}/{filename_slug}{extension}"
 
 
 class AcceptedPost(models.Manager):
@@ -36,6 +42,8 @@ class Post(models.Model):
                             blank=True, verbose_name='اسلاگ', allow_unicode=True)
     status = models.CharField(max_length=3, choices=Status.choices,
                               default=Status.DRAFT, verbose_name='وضعیت انتشار')
+    reading_time = models.PositiveIntegerField(
+        default=5, verbose_name='زمان مطالعه')
     # Date related
     created_at = models.DateTimeField(auto_now_add=True)
     published_at = models.DateTimeField(blank=True, null=True)
@@ -43,14 +51,14 @@ class Post(models.Model):
 
     author = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='posts')
-
+    thumbnail_file = ResizedImageField(
+        upload_to=image_upload_path, verbose_name='تصویر تامنیل', size=[300, 400], quality=80, blank=True, null=True)
     objects = models.Manager()
     accepted = AcceptedPost()
 
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.title, allow_unicode=True)
-
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -72,8 +80,6 @@ class Comment(models.Model):
     content = models.TextField(verbose_name='محتوا')
     post = models.ForeignKey(
         Post, on_delete=models.CASCADE, related_name='comments', verbose_name='پست')
-    reading_time = models.PositiveIntegerField(
-        default=5, verbose_name='زمان مطالعه')
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -87,25 +93,28 @@ class Comment(models.Model):
         indexes = [models.Index(fields=['first_name', 'created_at'])]
 
 
-def image_upload_path(instance, filename):
-    today = date.today().strftime('%Y/%m/%d')
-    post_title = instance.post.title
-    filename_slug = slugify(post_title, allow_unicode=True)
-    extension = os.path.splitext(filename)[1].lower()
-    return f"post_images/{today}/{filename_slug}{extension}"
-
-
 class Image(models.Model):
     image_file = ResizedImageField(
-        upload_to=image_upload_path, verbose_name='تصویر', size=[1200, 900], quality=80)
+        upload_to=image_upload_path, verbose_name='تصویر پست', size=[1200, 900], quality=80, blank=True, null=True)
+
     title = models.CharField(
-        max_length=100, verbose_name='عنوان', blank=True, unique=True)
+        max_length=100, verbose_name='عنوان', blank=True)
     post = models.ForeignKey(
         Post, on_delete=models.CASCADE, related_name='images', verbose_name='پست')
     description = models.TextField(
         verbose_name='توضیحات', blank=True, null=True)
     created_at = models.DateTimeField(
         auto_now_add=True, verbose_name='تاریخ ایجاد')
+
+    def save(self, *args, **kwargs):
+        if not self.thumbnail_file and self.image_file:
+            self.thumbnail_file = self.image_file
+        super().save(*args, **kwargs)
+
+    # def delete(self, *args, **kwargs):
+    #     if self.image_file:
+    #         self.image_file.delete(save=False)
+    #         super().delete(*args, **kwargs)
 
     def __str__(self):
         return f"{self.title}"

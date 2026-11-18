@@ -40,7 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django_jalali',
     'django.contrib.postgres',
-    'blog',
+    'blog.apps.BlogConfig',
     'ticket',
 ]
 

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load jformat %}
+
+{% block title %}پنل کاربری | وبلاگ من{% endblock title %}
+
+{% block extra_head %}
+<style>
+    .user-dashboard {
+        direction: rtl;
+        max-width: 1100px;
+        margin: 30px auto;
+    }
+
+    .posts-table-wrapper {
+        overflow-x: auto;
+        margin-top: 24px;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        background: #fff;
+    }
+
+    .posts-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .posts-table th,
+    .posts-table td {
+        padding: 16px;
+        text-align: right;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .posts-table th {
+        background: #f8fafc;
+        color: #475569;
+    }
+
+    .posts-table a {
+        color: #2563eb;
+        text-decoration: none;
+    }
+
+    .posts-table a:hover {
+        text-decoration: underline;
+    }
+
+    .posts-table td a + a {
+        margin-right: 12px;
+    }
+
+    .empty-posts {
+        margin-top: 24px;
+        padding: 35px;
+        text-align: center;
+        border: 1px dashed #cbd5e1;
+        border-radius: 14px;
+        background: #f8fafc;
+    }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+
+<div class="user-dashboard">
+
+    <h1>{{ user.username }}، خوش آمدید</h1>
+    <h2>پست‌های شما</h2>
+
+    {% if posts %}
+        <div class="posts-table-wrapper">
+            <table class="posts-table">
+                <thead>
+                    <tr>
+                        <th>عنوان پست</th>
+                        <th>تاریخ ایجاد</th>
+                        <th>آخرین ویرایش</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for post in posts %}
+                        <tr>
+                            <td>
+                                <a href="{{ post.get_absolute_url }}">
+                                    {{ post.title|striptags|truncatewords:5 }}
+                                </a>
+                            </td>
+
+                            <td>{{ post.created_at|jformat:"%Y-%m-%d" }}</td>
+                            <td>{{ post.updated_at|jformat:"%Y-%m-%d" }}</td>
+
+                            <td>
+                                <a href="#">ویرایش</a>
+                                <a href="#">حذف</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% else %}
+        <div class="empty-posts">
+            <div class="empty-icon">✎</div>
+            <h3>هنوز مطلبی منتشر نشده است</h3>
+            <p>به‌زودی مطالب جدیدی در این بخش قرار می‌گیرد.</p>
+        </div>
+    {% endif %}
+<a href="{% url 'create_post' %}" class="btn btn-primary">ایجاد پست جدید</a>
+</div>
+
+{% endblock content %}

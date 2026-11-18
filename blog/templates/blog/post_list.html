@@ -147,13 +147,13 @@
         }
     }
     .post-image {
-    width: 100%;
-    aspect-ratio: 16 / 9;
+    width: 140px;
+    height: 95px;
     overflow: hidden;
-    border-radius: 12px;
-    margin-bottom: 18px;
+    border-radius: 10px;
+    margin: 0 auto 15px;
     background: #f1f5f9;
-    }       
+    }
 
     .post-image img {
         width: 100%;
@@ -165,8 +165,12 @@
     }
 
     .post-card:hover .post-image img {
-        transform: scale(1.04);
+        transform: scale(1.05);
     }
+
+        .post-card:hover .post-image img {
+            transform: scale(1.04);
+        }
 </style>
 {% endblock extra_head %}
 
@@ -198,16 +202,25 @@
             {{ post.content|striptags|truncatewords:40 }}
         </p>
         {% with image=post.images.first %}
-            {% if image and image.image_file %}
-                <div class="post-image">
-                    <img
-                        src="{{ image.image_file.url }}"
-                        alt="{{ post.title }}"
-                        loading="lazy"
-                    >
-                </div>
-            {% endif %}
-        {% endwith %}
+    {% if image and image.thumbnail_file %}
+        <div class="post-image">
+            <img
+                src="{{ image.thumbnail_file.url }}"
+                alt="{{ post.title }}"
+                loading="lazy"
+            >
+        </div>
+    {% elif image and image.image_file %}
+        <div class="post-image">
+            <img
+                src="{{ image.image_file.url }}"
+                alt="{{ post.title }}"
+                loading="lazy"
+            >
+        </div>
+    {% endif %}
+{% endwith %}
+            
         <div class="post-footer">
 
             <span class="post-date">
