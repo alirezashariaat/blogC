@@ -1,3 +1,4 @@
+# settings
 """
 Django settings for weblog project.
 
@@ -42,6 +43,7 @@ INSTALLED_APPS = [
     'django.contrib.postgres',
     'blog.apps.BlogConfig',
     'ticket',
+    'django_ckeditor_5',
 ]
 
 MIDDLEWARE = [
@@ -133,13 +135,56 @@ MEDIA_URL = '/media/'
 # آدرس منطقی برای دسترسی به فایل های رسانه ای
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 # آدرس فیزیکی برای ذخیره فایل های رسانه ای
-
-
+STATICFILES_DIRS = [BASE_DIR / 'static']
+CKEDITOR_5_UPLOAD_PATH = "uploads/ckeditor/"
+CKEDITOR_5_FILE_STORAGE = "django.core.files.storage.FileSystemStorage"
+CKEDITOR_5_UPLOAD_FILE_TYPES = ["jpeg", "png", "gif", "webp", "jpg"]
+CKEDITOR_5_FILE_UPLOAD_PERMISSION = "authenticated"
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
+# MAILERS = {
+#     'default': {
+#         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+#     },
+# }
+# EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+EMAIL_BACKEND = 'blog.email_backend.ReadableConsoleEmailBackend'
+
+# حذف شد: TINYMCE_DEFAULT_CONFIG که استفاده نمی‌شد (ادیتور پروژه CKEditor 5 است)
+CKEDITOR_5_CONFIGS = {
     'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        'language': {'ui': 'fa', 'content': 'fa'},
+        'toolbar': [
+            'heading', '|', 'bold', 'italic', 'underline', 'strikethrough', '|',
+            'link', 'bulletedList', 'numberedList', 'blockQuote', '|',
+            'insertImage', 'insertTable', 'codeBlock', '|',
+            'alignment', 'undo', 'redo',
+        ],
+
+        'image': {
+            'toolbar': ['imageTextAlternative', '|', 'imageStyle:alignLeft',
+                        'imageStyle:alignCenter', 'imageStyle:alignRight'],
+        },
+        'table': {
+            'contentToolbar': ['tableColumn', 'tableRow', 'mergeTableCells'],
+        },
+        'heading': {
+            'options': [
+                {'model': 'paragraph', 'title': 'پاراگراف',
+                    'class': 'ck-heading_paragraph'},
+                {'model': 'heading2', 'view': 'h2', 'title': 'عنوان ۲',
+                    'class': 'ck-heading_heading2'},
+                {'model': 'heading3', 'view': 'h3', 'title': 'عنوان ۳',
+                    'class': 'ck-heading_heading3'},
+            ]
+        },
+        'simpleUpload': {
+            'uploadUrl': '/blog/editor/upload/',   # با پیشوند واقعی اپ خودت هماهنگ کن
+        },
     },
 }
+
+LOGIN_REDIRECT_URL = '/blog/profile/'
+LOGIN_URL = '/blog/login/'
+LOGOUT_REDIRECT_URL = 'blog:user_login'

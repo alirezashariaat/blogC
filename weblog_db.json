@@ -280,7 +280,6 @@
         "last_name": "شریعت",
         "content": "جالب بود",
         "post": 10,
-        "reading_time": 5,
         "created_at": "2026-10-07T09:29:44.442Z",
         "updated_at": "2026-10-07T09:36:00.546Z",
         "active": true
@@ -294,7 +293,6 @@
         "last_name": "Shariaat",
         "content": "salam",
         "post": 10,
-        "reading_time": 5,
         "created_at": "2026-10-07T09:35:43.394Z",
         "updated_at": "2026-10-07T09:35:43.394Z",
         "active": false
@@ -308,7 +306,6 @@
         "last_name": "javid",
         "content": "OMG",
         "post": 9,
-        "reading_time": 5,
         "created_at": "2026-10-14T21:41:27.375Z",
         "updated_at": "2026-10-14T21:41:27.375Z",
         "active": false
@@ -322,7 +319,6 @@
         "last_name": "javid",
         "content": "OMG",
         "post": 9,
-        "reading_time": 5,
         "created_at": "2026-10-14T21:42:57.428Z",
         "updated_at": "2026-10-14T21:42:57.428Z",
         "active": false
@@ -336,7 +332,6 @@
         "last_name": "Shariaat",
         "content": "AASSSS",
         "post": 9,
-        "reading_time": 5,
         "created_at": "2026-10-14T21:43:12.925Z",
         "updated_at": "2026-10-14T21:43:12.925Z",
         "active": false
@@ -350,7 +345,6 @@
         "last_name": "Ahmadi",
         "content": "Awli",
         "post": 8,
-        "reading_time": 5,
         "created_at": "2026-10-17T22:14:49.662Z",
         "updated_at": "2026-10-17T22:15:28.055Z",
         "active": true
@@ -364,7 +358,6 @@
         "last_name": "Shariaat",
         "content": "sxdcfbhlm",
         "post": 8,
-        "reading_time": 5,
         "created_at": "2026-10-17T22:17:20.584Z",
         "updated_at": "2026-10-17T22:17:20.584Z",
         "active": false
@@ -378,7 +371,6 @@
         "last_name": "شریعت",
         "content": "sdfbnm",
         "post": 8,
-        "reading_time": 5,
         "created_at": "2026-10-17T22:23:20.713Z",
         "updated_at": "2026-10-19T16:21:49.655Z",
         "active": true
@@ -392,7 +384,6 @@
         "last_name": "شریعت",
         "content": "سشنغاتتن",
         "post": 8,
-        "reading_time": 5,
         "created_at": "2026-10-17T22:26:42.225Z",
         "updated_at": "2026-10-19T16:21:49.654Z",
         "active": true
@@ -406,7 +397,6 @@
         "last_name": "شریعت",
         "content": "سشنغاتتن",
         "post": 8,
-        "reading_time": 5,
         "created_at": "2026-10-17T22:26:58.331Z",
         "updated_at": "2026-10-17T22:26:58.331Z",
         "active": false
@@ -420,7 +410,6 @@
         "last_name": "شریعت",
         "content": "سشنغاتتن",
         "post": 8,
-        "reading_time": 5,
         "created_at": "2026-10-17T22:31:43.698Z",
         "updated_at": "2026-10-17T22:31:43.698Z",
         "active": false
@@ -434,7 +423,6 @@
         "last_name": "daniali",
         "content": "Absolute cinema",
         "post": 8,
-        "reading_time": 5,
         "created_at": "2026-10-17T22:32:13.419Z",
         "updated_at": "2026-10-17T22:32:26.795Z",
         "active": true
@@ -448,7 +436,6 @@
         "last_name": "daniali",
         "content": "Absolute cinema",
         "post": 8,
-        "reading_time": 5,
         "created_at": "2026-10-17T22:32:32.265Z",
         "updated_at": "2026-10-19T16:21:49.654Z",
         "active": true
@@ -462,7 +449,6 @@
         "last_name": "daniali",
         "content": "Absolute cinema",
         "post": 8,
-        "reading_time": 5,
         "created_at": "2026-10-17T22:32:36.477Z",
         "updated_at": "2026-10-19T16:21:49.654Z",
         "active": true
@@ -476,7 +462,6 @@
         "last_name": "شریعت",
         "content": "adasd",
         "post": 8,
-        "reading_time": 5,
         "created_at": "2026-10-17T22:35:51.178Z",
         "updated_at": "2026-10-19T16:21:49.653Z",
         "active": true
@@ -490,7 +475,6 @@
         "last_name": "شریعت",
         "content": "adasd",
         "post": 8,
-        "reading_time": 5,
         "created_at": "2026-10-17T22:36:18.123Z",
         "updated_at": "2026-10-19T16:21:49.650Z",
         "active": true
@@ -504,7 +488,6 @@
         "last_name": "hosseini",
         "content": "LOL",
         "post": 10,
-        "reading_time": 5,
         "created_at": "2026-10-19T16:50:22.061Z",
         "updated_at": "2026-10-19T16:50:22.061Z",
         "active": false
@@ -518,7 +501,6 @@
         "last_name": "عزیزی",
         "content": "میو",
         "post": 10,
-        "reading_time": 5,
         "created_at": "2026-10-19T17:01:34.625Z",
         "updated_at": "2026-10-19T17:01:34.625Z",
         "active": false
@@ -532,7 +514,6 @@
         "last_name": "lopi",
         "content": "salam",
         "post": 10,
-        "reading_time": 5,
         "created_at": "2026-10-19T17:06:33.834Z",
         "updated_at": "2026-10-19T17:06:57.608Z",
         "active": true
@@ -546,7 +527,6 @@
         "last_name": "alirezaei",
         "content": "ضعیف بود",
         "post": 10,
-        "reading_time": 5,
         "created_at": "2026-10-19T17:35:48.514Z",
         "updated_at": "2026-10-19T17:38:33.851Z",
         "active": true

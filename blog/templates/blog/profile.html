@@ -7,108 +7,553 @@
 <style>
     .user-dashboard {
         direction: rtl;
-        max-width: 1100px;
-        margin: 30px auto;
+        max-width: 1150px;
+        margin: 40px auto;
+        padding: 0 15px;
+    }
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 1.7rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .dashboard-header p {
+        color: #6c757d;
+        margin: 0;
+    }
+
+    .dashboard-card {
+        background: #fff;
+        border: 1px solid #e9ecef;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    }
+
+    .dashboard-card-header {
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .dashboard-card-header h2 {
+        font-size: 1.15rem;
+        margin: 0;
+        font-weight: 700;
     }
 
     .posts-table-wrapper {
         overflow-x: auto;
-        margin-top: 24px;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        background: #fff;
     }
 
     .posts-table {
         width: 100%;
+        min-width: 700px;
         border-collapse: collapse;
     }
 
     .posts-table th,
     .posts-table td {
-        padding: 16px;
+        padding: 16px 20px;
         text-align: right;
-        border-bottom: 1px solid #e2e8f0;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f3f5;
     }
 
     .posts-table th {
-        background: #f8fafc;
-        color: #475569;
+        background: #f8f9fa;
+        color: #6c757d;
+        font-size: 0.88rem;
+        font-weight: 600;
     }
 
-    .posts-table a {
-        color: #2563eb;
+    .posts-table tbody tr {
+        transition: background 0.2s;
+    }
+
+    .posts-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .posts-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .post-title {
+        color: #212529;
+        font-weight: 600;
         text-decoration: none;
     }
 
-    .posts-table a:hover {
-        text-decoration: underline;
+    .post-title:hover {
+        color: #0d6efd;
     }
 
-    .posts-table td a + a {
-        margin-right: 12px;
+    .post-date {
+        color: #6c757d;
+        font-size: 0.9rem;
+        white-space: nowrap;
+    }
+
+    .post-status {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .status-draft {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .status-published {
+        background: #d1e7dd;
+        color: #0f5132;
+    }
+
+    .status-rejected {
+        background: #f8d7da;
+        color: #842029;
+    }
+
+    .post-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .post-actions .btn {
+        font-size: 0.85rem;
+        padding: 6px 12px;
+        border-radius: 7px;
     }
 
     .empty-posts {
-        margin-top: 24px;
-        padding: 35px;
         text-align: center;
-        border: 1px dashed #cbd5e1;
-        border-radius: 14px;
-        background: #f8fafc;
+        padding: 55px 20px;
+    }
+
+    .empty-posts h3 {
+        font-size: 1.2rem;
+        margin-bottom: 12px;
+        font-weight: 700;
+    }
+
+    .empty-posts p {
+        color: #6c757d;
+        margin-bottom: 22px;
+    }
+
+    .create-post-btn {
+        border-radius: 9px;
+        padding: 9px 17px;
+        white-space: nowrap;
+    }
+
+    .delete-modal-content {
+        border: none;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .delete-modal-content .modal-header {
+        border-bottom: none;
+        padding: 20px 22px 10px;
+    }
+
+    .delete-modal-content .modal-body {
+        padding: 15px 22px 20px;
+        color: #6c757d;
+    }
+
+    .delete-modal-content .modal-footer {
+        border-top: none;
+        padding: 0 22px 22px;
+    }
+
+    .delete-post-title {
+        font-weight: 700;
+        color: #212529;
+        word-break: break-word;
+    }
+
+    @media (max-width: 600px) {
+        .dashboard-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .dashboard-header h1 {
+            font-size: 1.4rem;
+        }
+
+        .dashboard-card-header {
+            padding: 15px;
+        }
+
+        .posts-table th,
+        .posts-table td {
+            padding: 12px;
+        }
     }
 </style>
 {% endblock extra_head %}
+
 
 {% block content %}
 
 <div class="user-dashboard">
 
-    <h1>{{ user.username }}، خوش آمدید</h1>
-    <h2>پست‌های شما</h2>
+    <!-- Header -->
+    <div class="dashboard-header">
 
-    {% if posts %}
-        <div class="posts-table-wrapper">
-            <table class="posts-table">
-                <thead>
-                    <tr>
-                        <th>عنوان پست</th>
-                        <th>تاریخ ایجاد</th>
-                        <th>آخرین ویرایش</th>
-                        <th>عملیات</th>
-                    </tr>
-                </thead>
+        <div>
+            <h1>
+                
+                {% if  user.first_name and user.last_name%}
+                {{user.first_name}} {{user.last_name}} خوش آمدید
+                {% else %}
+                {{ user.username.title }} خوش آمدید
+                {% endif %}
+                
 
-                <tbody>
-                    {% for post in posts %}
+            </h1>
+            <p>
+<form action="{% url 'blog:user_logout' %}" method="post">
+    {% csrf_token %}
+    <button type="submit">خروج از حساب کاربری</button>
+</form>
+            </p>
+            <p>
+                <a href="{% url 'blog:password_change' %}">تغییر رمز عبور</a>
+            </p>
+            <p>
+                <a href="{% url "blog:edit_account" %}">ویرایش اطلاعات</a>
+            </p>
+            <p>از این قسمت می‌توانید مطالب خود را مدیریت کنید.</p>
+        </div>
+
+        <a href="{% url 'blog:create_post' %}"
+           class="btn btn-primary create-post-btn">
+            + ایجاد پست جدید
+        </a>
+
+    </div>
+
+
+    <!-- Posts Card -->
+    <div class="dashboard-card">
+
+        <div class="dashboard-card-header">
+
+            <h2>پست‌های شما</h2>
+
+            <span class="text-muted small">
+                تعداد مطالب: {{ posts|length }}
+            </span>
+
+        </div>
+
+
+        {% if posts %}
+
+            <div class="posts-table-wrapper">
+
+                <table class="posts-table">
+
+                    <thead>
                         <tr>
-                            <td>
-                                <a href="{{ post.get_absolute_url }}">
-                                    {{ post.title|striptags|truncatewords:5 }}
-                                </a>
-                            </td>
-
-                            <td>{{ post.created_at|jformat:"%Y-%m-%d" }}</td>
-                            <td>{{ post.updated_at|jformat:"%Y-%m-%d" }}</td>
-
-                            <td>
-                                <a href="#">ویرایش</a>
-                                <a href="#">حذف</a>
-                            </td>
+                            <th>عنوان پست</th>
+                            <th>تاریخ ایجاد</th>
+                            <th>آخرین ویرایش</th>
+                            <th>وضعیت</th>
+                            <th>عملیات</th>
                         </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+                    </thead>
 
-    {% else %}
-        <div class="empty-posts">
-            <div class="empty-icon">✎</div>
-            <h3>هنوز مطلبی منتشر نشده است</h3>
-            <p>به‌زودی مطالب جدیدی در این بخش قرار می‌گیرد.</p>
-        </div>
-    {% endif %}
-<a href="{% url 'create_post' %}" class="btn btn-primary">ایجاد پست جدید</a>
+
+                    <tbody>
+
+                        {% for post in posts %}
+
+                            <tr>
+
+                                <!-- Title -->
+                                <td>
+                                    <a class="post-title"
+                                       href="{{ post.get_absolute_url }}">
+                                        {{ post.title|striptags|truncatewords:7 }}
+                                    </a>
+                                </td>
+
+
+                                <!-- Created date -->
+                                <td class="post-date">
+                                    {{ post.created_at|jformat:"%Y/%m/%d" }}
+                                </td>
+
+
+                                <!-- Updated date -->
+                                <td class="post-date">
+                                    {{ post.updated_at|jformat:"%Y/%m/%d" }}
+                                </td>
+
+
+                                <!-- Status -->
+                                <td>
+
+                                    {% if post.status == status.DRAFT %}
+                                        <span class="post-status status-draft">
+                                            پیش‌نویس
+                                        </span>
+
+                                    {% elif post.status == status.ACCEPTED %}
+                                        <span class="post-status status-published">
+                                            منتشر شده
+                                        </span>
+
+                                    {% elif post.status == status.REJECTED %}
+                                        <span class="post-status status-rejected">
+                                            رد شده
+                                        </span>
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- Actions -->
+                                <td>
+
+                                    <div class="post-actions">
+
+                                        <a href="{% url 'blog:edit_post' post.slug %}"
+                                           class="btn btn-outline-primary">
+                                            ویرایش
+                                        </a>
+
+
+                                        <button type="button"
+                                                class="btn btn-outline-danger"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deletePostModal"
+                                                data-delete-url="{% url 'blog:delete_post' post.slug %}"
+                                                data-post-title="{{ post.title }}">
+
+                                            حذف
+
+                                        </button>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+        {% else %}
+
+            <!-- Empty State -->
+            <div class="empty-posts">
+
+                <h3>هنوز پستی منتشر نکرده‌اید</h3>
+
+                <p>
+                    اولین مطلب خود را بنویسید تا در این قسمت نمایش داده شود.
+                </p>
+
+                <a href="{% url 'blog:create_post' %}"
+                   class="btn btn-primary create-post-btn">
+
+                    نوشتن اولین پست
+
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
 </div>
 
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade"
+     id="deletePostModal"
+     tabindex="-1"
+     aria-labelledby="deletePostModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content delete-modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title fw-bold"
+                    id="deletePostModalLabel">
+
+                    حذف پست
+
+                </h5>
+
+                <button type="button"
+                        class="btn-close ms-0"
+                        data-bs-dismiss="modal"
+                        aria-label="بستن">
+
+                </button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <p class="mb-2">
+                    آیا از حذف این پست مطمئن هستید؟
+                </p>
+
+                <p class="delete-post-title"
+                   id="deletePostTitle">
+
+                </p>
+
+                <p class="text-danger small mb-0">
+                    پس از حذف، امکان بازگردانی این پست وجود ندارد.
+                </p>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-light"
+                        data-bs-dismiss="modal">
+
+                    انصراف
+
+                </button>
+
+
+                <form id="deletePostForm"
+                      method="POST">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="btn btn-danger">
+
+                        حذف پست
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Modal Script -->
+<script>
+    const deletePostModal = document.getElementById('deletePostModal');
+
+    deletePostModal.addEventListener('show.bs.modal', function (event) {
+
+        const button = event.relatedTarget;
+
+        const deleteUrl = button.getAttribute('data-delete-url');
+        const postTitle = button.getAttribute('data-post-title');
+
+        const deleteForm = document.getElementById('deletePostForm');
+        const titleElement = document.getElementById('deletePostTitle');
+
+        deleteForm.action = deleteUrl;
+        titleElement.textContent = postTitle;
+
+    });
+</script>
+<div class="modal fade" id="deletePostModal" tabindex="-1"
+     aria-labelledby="deletePostModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="deletePostModalLabel">
+                    تأیید حذف پست
+                </h5>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                آیا از حذف پست
+                <strong id="deletePostTitle"></strong>
+                مطمئن هستید؟
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    انصراف
+                </button>
+
+                <form id="deletePostForm" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        حذف پست
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
 {% endblock content %}
+{% block extra_js %}
+<script>
+    const deleteModal = document.getElementById('deletePostModal');
+
+    deleteModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+
+        const deleteUrl = button.getAttribute('data-delete-url');
+        const postTitle = button.getAttribute('data-post-title');
+
+        document.getElementById('deletePostForm').action = deleteUrl;
+        document.getElementById('deletePostTitle').textContent = postTitle;
+    });
+</script>
+{% endblock extra_js %}

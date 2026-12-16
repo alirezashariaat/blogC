@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{# اضافه شد: تمپلیت لیست تیکت‌های کاربر؛ ویو my_tickets به این فایل نیاز داشت ولی وجود نداشت #}
+
+{% block title %}تیکت‌های من{% endblock title %}
+
+{% block extra_head %}
+<style>
+    .page { max-width: 760px; margin: 0 auto; padding: 56px 24px 80px; }
+    .page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+    .page-head h1 { font-size: 26px; font-weight: 800; margin: 0; color: var(--ink); }
+    .ticket-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; margin-bottom: 14px; }
+    .ticket-card h3 { margin: 0 0 6px; font-size: 16px; color: var(--ink); }
+    .ticket-meta { font-size: 13px; color: var(--ink-soft); margin-bottom: 12px; }
+    .ticket-card p { margin: 0; font-size: 14px; line-height: 1.9; }
+    .ticket-response { margin-top: 14px; padding: 12px 16px; border-radius: 8px; background: var(--accent-soft); }
+    .empty { color: var(--ink-soft); font-size: 14px; }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+<div class="page">
+    <div class="page-head">
+        <h1>تیکت‌های من</h1>
+        <a href="{% url 'ticket:ticket' %}">ثبت تیکت جدید</a>
+    </div>
+
+    {% for ticket in tickets %}
+        <div class="ticket-card">
+            <h3>{{ ticket.get_subject_display|default:ticket.subject }}</h3>
+            <div class="ticket-meta">{{ ticket.created_at|date:"Y/m/d H:i" }} · {{ ticket.get_status_display }}</div>
+            <p>{{ ticket.message|linebreaksbr }}</p>
+            {% if ticket.response %}
+                <div class="ticket-response">
+                    <strong>پاسخ:</strong>
+                    <p>{{ ticket.response|linebreaksbr }}</p>
+                </div>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p class="empty">هنوز تیکتی ثبت نکرده‌اید.</p>
+    {% endfor %}
+</div>
+{% endblock content %}

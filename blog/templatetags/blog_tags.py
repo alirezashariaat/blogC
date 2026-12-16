@@ -1,6 +1,7 @@
 from django import template
 from ..models import Post, Comment
 from django.db.models import Count
+from django.db.models import Q
 register = template.Library()
 
 
@@ -35,5 +36,5 @@ def latest_posts(count=3, exclude_slug=None):
 @register.simple_tag
 def most_popular_posts():
     popular_posts = Post.accepted.annotate(
-        num_comments=Count('comments')).order_by('-num_comments')[:3]
+        num_comments=Count('comments', filter=Q(comments__active=True))).order_by('-num_comments')[:3]
     return popular_posts

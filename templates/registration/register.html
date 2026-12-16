@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>ثبت نام</h1>
+<p>ورود اطلاعات</p>
+<form method="post">
+{% csrf_token %}
+{{form.as_p}}
+<input type="submit" value="ثبت نام">
+
+
+</form>
+{% endblock content %}

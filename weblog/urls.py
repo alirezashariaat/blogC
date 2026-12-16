@@ -19,13 +19,14 @@ from django.conf.urls.static import static
 from django.conf import settings
 from django.urls import path, include
 
-from weblog import settings
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('blog/', include('blog.urls', namespace='blog')),
-    path('ticket/', include('ticket.urls', namespace='ticket'))
+    path('ticket/', include('ticket.urls', namespace='ticket')),
+    path('ckeditor5/', include('django_ckeditor_5.urls'))
 ]
+# اصلاح شد: static برای media قبلاً دو بار اضافه می‌شد (یک بار بدون شرط و یک بار در DEBUG)؛ فقط نسخه DEBUG نگه داشته شد
 if settings.DEBUG:
     urlpatterns += static(
         settings.MEDIA_URL,

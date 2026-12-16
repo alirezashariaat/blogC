@@ -40,10 +40,11 @@ class TicketForm(forms.ModelForm):
         }
 
     def clean_phone(self):
-        
         phone = self.cleaned_data.get('phone')
 
         if not phone:
             return phone
         elif not re.fullmatch(r'09\d{9}', phone):
             raise forms.ValidationError('شماره موبایل معتبر نیست')
+        # اصلاح شد: قبلاً در حالت معتبر چیزی return نمی‌شد و شماره تلفن به صورت None ذخیره می‌شد
+        return phone

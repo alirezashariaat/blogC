@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 {% load blog_tags %}
 {% load jformat %}
@@ -593,6 +592,11 @@
     border-radius: 12px;
     object-fit: contain;
     }
+    .post-content { direction: rtl; line-height: 2; }
+    .post-content img { max-width: 100%; height: auto; border-radius: 10px; }
+    .post-content table { width: 100%; border-collapse: collapse; }
+    .post-content td, .post-content th { border: 1px solid #e2e8f0; padding: 8px; }
+    .post-content blockquote { border-right: 4px solid #3b82f6; padding-right: 12px; color: #475569; }
 </style>
 {% endblock extra_head %}
 
@@ -612,7 +616,14 @@
                     <span class="meta-icon">♙</span>
                     <span>
                         نویسنده:
-                        <strong>{{ post.author }}</strong>
+                        <strong><a href="{% url 'blog:other_profile' post.author.username %}">
+                        {% if post.author.first_name and post.author.last_name %}
+                        {{post.author.first_name}} {{post.author.last_name}}
+                        {% else %}
+                        {{post.author}}
+
+                        {% endif %}
+                        </a></strong>
                     </span>
                 </div>
 
@@ -630,7 +641,7 @@
         </header>
 
         <div class="article-content">
-            {{ post.content|linebreaks }}
+            {{ post.content|safe }}
         </div>
         {% if post.images %}
             {% for image in post.images.all %}

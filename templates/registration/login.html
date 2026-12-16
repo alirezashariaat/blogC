@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit">ورود</button>
+    <a href="{% url "blog:password_reset" %}">فراموشی رمز عبور</a>
+    <a href="{% url "blog:register" %}">ساخت حساب کاربری</a>
+</form>
+
+{% endblock content %}
