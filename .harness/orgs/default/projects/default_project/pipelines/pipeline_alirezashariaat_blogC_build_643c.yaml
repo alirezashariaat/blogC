@@ -1,0 +1,48 @@
+pipeline:
+  id: pipeline_alirezashariaat_blogC_build_643c
+  name: pipeline_alirezashariaat_blogC_build_643c
+  stages:
+    - name: Build and Test
+      id: build_and_test
+      runtime: cloud
+      platform:
+        os: linux
+        arch: amd64
+      clone:
+        enabled: true
+      cache:
+        enabled: true
+      steps:
+        - name: Install Dependencies
+          id: install_dependencies
+          run:
+            shell: bash
+            script: |-
+              python3 --version
+              pip install --upgrade pip
+              pip install -r requirements.txt
+        - name: Run Tests
+          id: run_tests
+          run:
+            shell: bash
+            script: |-
+              export CI=true
+              mkdir -p .harness/reports
+              cat > test_settings.py << 'EOF'
+              from weblog.settings import *
+              DATABASES = {
+                  'default': {
+                      'ENGINE': 'django.db.backends.sqlite3',
+                      'NAME': ':memory:',
+                  }
+              }
+              INSTALLED_APPS = [app for app in INSTALLED_APPS if app != 'django.contrib.postgres']
+              EOF
+              pip install --no-input pytest pytest-django
+              pytest --ds=test_settings --junitxml=.harness/reports/junit.xml -v
+            report:
+              type: junit
+              paths:
+                - .harness/reports/junit.xml
+  tags:
+    onboarding: "true"
