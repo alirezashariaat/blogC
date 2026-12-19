@@ -1,9 +1,12 @@
 
-<section class="last-posts">
+{# بهبود ظاهر: در حالت plain کارت و عنوان داخلی نمایش داده نمی‌شود #}
+<section class="last-posts{% if plain %} last-posts--plain{% endif %}">
+    {% if not plain %}
     <div class="section-heading">
         <span class="heading-icon">✦</span>
         <h2>آخرین پست‌ها</h2>
     </div>
+    {% endif %}
 
     <ul class="last-posts-list">
         {% for post in last_posts %}

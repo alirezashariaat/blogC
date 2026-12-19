@@ -1,12 +1,21 @@
 {% extends "base.html" %}
+{# بهبود ظاهر: فرم ثبت‌نام داخل کارت با استایل یکسان فرم‌ها #}
+{% block title %}ثبت‌نام | وبلاگ من{% endblock title %}
+{% block hero %}{% endblock hero %}
 {% block content %}
-<h1>ثبت نام</h1>
-<p>ورود اطلاعات</p>
-<form method="post">
-{% csrf_token %}
-{{form.as_p}}
-<input type="submit" value="ثبت نام">
-
-
-</form>
+<div class="auth-wrap">
+    <div class="auth-card">
+        <h1>ساخت حساب کاربری</h1>
+        <p class="auth-subtitle">اطلاعات زیر را تکمیل کنید.</p>
+        <form method="post" class="form-card" novalidate>
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn-main btn-block">ثبت‌نام</button>
+        </form>
+        <div class="auth-links">
+            <span>حساب دارید؟</span>
+            <a href="{% url 'blog:user_login' %}">وارد شوید</a>
+        </div>
+    </div>
+</div>
 {% endblock content %}

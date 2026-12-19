@@ -1,10 +1,34 @@
 # اضافه شد: تست‌های پایه برای باگ‌هایی که اصلاح شدند (قبلاً این فایل خالی بود)
 # اجرا: python manage.py test
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, SimpleTestCase
 from django.urls import reverse
 
+from .forms import UserEditForm, UserRegForm, CreatePostForm
 from .models import Account, Post
+
+
+class EmailValidationTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create(
+            username='owner', email='owner@example.com')
+        User.objects.create(username='other', email='other@example.com')
+
+    def test_edit_accepts_own_new_and_blank_email(self):
+        for email in ('owner@example.com', 'new@example.com', ''):
+            with self.subTest(email=email):
+                form = UserEditForm({'email': email}, instance=self.user)
+                self.assertTrue(form.is_valid(), form.errors)
+
+    def test_edit_rejects_another_accounts_email(self):
+        for email in ('other@example.com', 'OTHER@example.com'):
+            with self.subTest(email=email):
+                form = UserEditForm({'email': email}, instance=self.user)
+                self.assertIn('email', form.errors)
+
+    def test_registration_rejects_duplicate_ignoring_case(self):
+        form = UserRegForm({'username': 'new', 'email': 'OWNER@example.com'})
+        self.assertIn('email', form.errors)
 
 
 class PostModelTests(TestCase):
@@ -12,8 +36,10 @@ class PostModelTests(TestCase):
         self.user = User.objects.create_user('author', password='S3cure-pass!')
 
     def test_duplicate_titles_get_unique_slugs(self):
-        p1 = Post.objects.create(title='عنوان تکراری', content='<p>a</p>', author=self.user)
-        p2 = Post.objects.create(title='عنوان تکراری', content='<p>b</p>', author=self.user)
+        p1 = Post.objects.create(title='عنوان تکراری',
+                                 content='<p>a</p>', author=self.user)
+        p2 = Post.objects.create(title='عنوان تکراری',
+                                 content='<p>b</p>', author=self.user)
         self.assertNotEqual(p1.slug, p2.slug)
 
     def test_content_is_sanitized(self):
@@ -40,8 +66,10 @@ class ViewTests(TestCase):
         self.client.login(username='author', password='S3cure-pass!')
 
     def test_delete_post_get_shows_confirmation(self):
-        post = Post.objects.create(title='t', content='<p>c</p>', author=self.user)
-        response = self.client.get(reverse('blog:delete_post', args=[post.slug]))
+        post = Post.objects.create(
+            title='t', content='<p>c</p>', author=self.user)
+        response = self.client.get(
+            reverse('blog:delete_post', args=[post.slug]))
         self.assertEqual(response.status_code, 200)
         self.assertTrue(Post.objects.filter(pk=post.pk).exists())
 
@@ -75,6 +103,68 @@ class ViewTests(TestCase):
     def test_search_ignores_html_tags(self):
         Post.objects.create(title='سلام', content='<p><strong>متن</strong></p>', author=self.user,
                             status=Post.Status.ACCEPTED)
-        response = self.client.get(reverse('blog:post_search'), {'q': 'strong'})
+        response = self.client.get(
+            reverse('blog:post_search'), {'q': 'strong'})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.context['posts']), 0)
+
+
+# اضافه شد: تست‌های تمپلیت‌ها (رندر شدن صفحه‌ها و اصلاحات انجام‌شده)
+class EditorFormTests(TestCase):
+    def test_empty_content(self):
+        form = CreatePostForm({'title': 'تایتل میو', 'content': ''})
+        self.assertFalse(form.is_valid())
+        self.assertIn('content', form.errors)
+
+    def test_empty_html_content(self):
+        form = CreatePostForm(
+            {'title': 'تایتل میو', 'content': '<p>&nbsp;</p>'})
+        self.assertFalse(form.is_valid())
+        self.assertIn('content', form.errors)
+
+    def test_valid_content(self):
+        form = CreatePostForm(
+            {'title': 'تایتل میو', 'content': '<p>سلام من متن میو هستم</p>'})
+        self.assertTrue(form.is_valid())
+
+    def test_image_only_content(self):
+        form = CreatePostForm(
+            {'title': 'تایتل میو', 'content': '<p><img src="/media/image.webp"></p>'})
+        self.assertTrue(form.is_valid(), form.errors)
+
+
+class EditorImageTests(SimpleTestCase):
+    first = 'uploads/editor_images/'+'a'*32+'.webp'
+    second = 'uploads/editor_images/'+'b'*32+'.webp'
+
+    def test_extract_images_in_order(self):
+        post = Post(content=f'''
+            <img src="/media/{self.first}">
+            <img src="/media/{self.second}">
+        ''')
+
+        self.assertEqual(
+            post.get_editor_images(),
+            [self.first, self.second]
+        )
+
+    # بررسی انتخاب اولین تصویر معتبر
+    def test_first_valid_image(self):
+        post = Post(content=f'''
+            <img src="https://example.com/a.jpg">
+            <img src="/media/{self.second}">
+        ''')
+
+        self.assertEqual(
+            post.get_first_image(),
+            self.second
+        )
+
+    # بررسی تصویر با نام نامعتبر
+    def test_no_valid_image(self):
+        post = Post(content='''
+            <img src="/media/uploads/editor_images/test.webp">
+        ''')
+
+        self.assertEqual(post.get_editor_images(), [])
+        self.assertIsNone(post.get_first_image())

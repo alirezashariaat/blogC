@@ -1,6 +1,14 @@
 {% extends "base.html" %}
+{# بهبود ظاهر: صفحه موفقیت ثبت‌نام با کارت و دکمه ورود #}
+{% block title %}ثبت‌نام انجام شد | وبلاگ من{% endblock title %}
+{% block hero %}{% endblock hero %}
 {% block content %}
-
-<h2>ثبت نام با موفقیت انجام شد</h2>
-<a href="{% url "blog:user_login" %}">وارد شدن</a>
+<div class="auth-wrap">
+    <div class="auth-card text-center">
+        <div class="auth-icon success">✓</div>
+        <h1>ثبت‌نام با موفقیت انجام شد</h1>
+        <p class="auth-subtitle">{{ user.username }} عزیز، حساب شما ساخته شد. اکنون می‌توانید وارد شوید.</p>
+        <a href="{% url 'blog:user_login' %}" class="btn-main">ورود به حساب</a>
+    </div>
+</div>
 {% endblock content %}

@@ -5,12 +5,14 @@ from django.contrib.auth.models import User
 from django.urls import reverse
 from django.utils.text import slugify
 import os
-# حذف شد: ایمپورت بی‌استفاده PIL
-from django.core.files.base import ContentFile
 from django_resized import ResizedImageField
 from django_ckeditor_5.fields import CKEditor5Field
 import nh3
 import uuid
+from bs4 import BeautifulSoup
+from django.conf import settings
+from django.core.files.storage import default_storage
+import re
 
 
 def image_upload_path(instance, filename):
@@ -19,7 +21,8 @@ def image_upload_path(instance, filename):
     # اصلاح شد: عکس‌هایی که از داخل CKEditor آپلود می‌شوند هنوز post ندارند و instance.post.title خطا می‌داد؛
     # در این حالت از پوشه editor و نام فایل اصلی استفاده می‌شود
     if instance.post is None:
-        name_slug = slugify(os.path.splitext(filename)[0], allow_unicode=True) or 'image'
+        name_slug = slugify(os.path.splitext(filename)[
+                            0], allow_unicode=True) or 'image'
         return f"post_images/{today}/editor/{name_slug}-{uuid.uuid4().hex[:8]}{extension}"
     post_title = instance.post.title
     filename_slug = slugify(post_title, allow_unicode=True)
@@ -104,11 +107,28 @@ class Post(models.Model):
     author = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='posts')
     thumbnail_file = ResizedImageField(
-        upload_to=image_upload_thumbnail_path, verbose_name='تصویر تامنیل', size=[300, 400], quality=80, blank=True, null=True)
+        upload_to=image_upload_thumbnail_path, verbose_name='تصویر تامنیل', size=[300, 400], quality=80, blank=True, null=True, keep_meta=False)
     objects = models.Manager()
     accepted = AcceptedPost()
     view_counts = models.PositiveIntegerField(
         default=0, verbose_name='تعداد بازدید')
+
+    def get_editor_images(self):
+        soup = BeautifulSoup(self.content or '', 'html.parser')
+        images = soup.find_all('img', src=True)
+        paths = []
+        for image in images:
+            src = image['src']
+            if src.startswith(settings.MEDIA_URL):
+                path = src.removeprefix(settings.MEDIA_URL)
+                if re.fullmatch(r'uploads/editor_images/[0-9a-f]{32}\.webp', path):
+                    paths.append(path)
+
+        return paths
+
+    def get_first_image(self):
+        images = self.get_editor_images()
+        return images[0] if images else None
 
     def save(self, *args, **kwargs):
         # اصلاح شد: قبلاً دو پست با عنوان یکسان اسلاگ یکسان می‌گرفتند و چون slug یکتاست خطای IntegrityError رخ می‌داد؛
@@ -147,6 +167,12 @@ class Post(models.Model):
         if self.content:
             self.content = nh3.clean(
                 self.content, tags=ALLOWED_TAGS, attributes=ALLOWED_ATTRIBUTES)
+        if not self.thumbnail_file and self.content:
+            path = self.get_first_image()
+            if path and default_storage.exists(path):
+                with default_storage.open(path, 'rb') as image:
+                    self.thumbnail_file.save(
+                        os.path.basename(path), image, save=False)
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -181,42 +207,42 @@ class Comment(models.Model):
         indexes = [models.Index(fields=['first_name', 'created_at'])]
 
 
-class Image(models.Model):
-    image_file = ResizedImageField(
-        upload_to=image_upload_path, verbose_name='تصویر پست', size=[1200, 900], quality=80, blank=True, null=True)
+# class Image(models.Model):
+#     image_file = ResizedImageField(
+#         upload_to=image_upload_path, verbose_name='تصویر پست', size=[1200, 900], quality=80, blank=True, null=True)
 
-    title = models.CharField(
-        max_length=150, verbose_name='عنوان', blank=True)
-    post = models.ForeignKey(
-        Post, on_delete=models.CASCADE, related_name='images', verbose_name='پست', null=True, blank=True)
-    description = models.TextField(
-        verbose_name='توضیحات', blank=True, null=True)
-    created_at = models.DateTimeField(
-        auto_now_add=True, verbose_name='تاریخ ایجاد')
-    uploaded_by = models.ForeignKey(
-        User, on_delete=models.CASCADE, null=True, blank=True, related_name='uploaded_images')
+#     title = models.CharField(
+#         max_length=150, verbose_name='عنوان', blank=True)
+#     post = models.ForeignKey(
+#         Post, on_delete=models.CASCADE, related_name='images', verbose_name='پست', null=True, blank=True)
+#     description = models.TextField(
+#         verbose_name='توضیحات', blank=True, null=True)
+#     created_at = models.DateTimeField(
+#         auto_now_add=True, verbose_name='تاریخ ایجاد')
+#     uploaded_by = models.ForeignKey(
+#         User, on_delete=models.CASCADE, null=True, blank=True, related_name='uploaded_images')
 
-    def save(self, *args, **kwargs):
-        super().save(*args, **kwargs)
-        # اصلاح شد: قبلاً تامنیل پست به همان فایل عکس اشاره می‌کرد و با حذف عکس (سیگنال pre_delete) تامنیل پست خراب می‌شد؛
-        # حالا یک کپی مستقل از فایل برای تامنیل ساخته می‌شود (که در اندازه تامنیل هم resize می‌شود)
-        if self.post and not self.post.thumbnail_file and self.image_file:
-            with self.image_file.open('rb') as f:
-                self.post.thumbnail_file.save(
-                    os.path.basename(self.image_file.name), ContentFile(f.read()), save=False)
-            self.post.save(update_fields=['thumbnail_file'])
+#     def save(self, *args, **kwargs):
+#         super().save(*args, **kwargs)
+#         # اصلاح شد: قبلاً تامنیل پست به همان فایل عکس اشاره می‌کرد و با حذف عکس (سیگنال pre_delete) تامنیل پست خراب می‌شد؛
+#         # حالا یک کپی مستقل از فایل برای تامنیل ساخته می‌شود (که در اندازه تامنیل هم resize می‌شود)
+#         if self.post and not self.post.thumbnail_file and self.image_file:
+#             with self.image_file.open('rb') as f:
+#                 self.post.thumbnail_file.save(
+#                     os.path.basename(self.image_file.name), ContentFile(f.read()), save=False)
+#             self.post.save(update_fields=['thumbnail_file'])
 
-    # def delete(self, *args, **kwargs):
-    #     if self.image_file:
-    #         self.image_file.delete(save=False)
-    #         super().delete(*args, **kwargs)
+#     # def delete(self, *args, **kwargs):
+#     #     if self.image_file:
+#     #         self.image_file.delete(save=False)
+#     #         super().delete(*args, **kwargs)
 
-    def __str__(self):
-        return f"{self.title}"
+#     def __str__(self):
+#         return f"{self.title}"
 
-    class Meta:
-        verbose_name = 'تصویر'
-        verbose_name_plural = 'تصاویر'
+#     class Meta:
+#         verbose_name = 'تصویر'
+#         verbose_name_plural = 'تصاویر'
 
 
 class Account(models.Model):

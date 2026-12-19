@@ -21,10 +21,11 @@
 # from django.template import context
 # views
 # اصلاح شد: ایمپورت‌های تکراری (require_POST و query) و بی‌استفاده (DetailView، SearchQuery، HttpResponse، authenticate و ...) حذف شدند
+from django.core.paginator import Paginator
 from django.db.models import Count, Q, F, Func, Value, TextField
 from django.db.models.functions import Greatest
 
-from .models import Category, Post, Image, Account
+from .models import Category, Post, Account
 from django.views.generic import ListView
 from django.views.decorators.http import require_POST
 from django.shortcuts import redirect, render, get_object_or_404
@@ -36,6 +37,12 @@ from django.contrib.auth.models import User
 from django.contrib.auth import logout
 from django.contrib.auth.views import PasswordChangeView
 from django.urls import reverse_lazy
+from django.contrib import messages
+from django.core.files.storage import default_storage
+from django.core.files.base import ContentFile
+from PIL import Image as PILImage
+from io import BytesIO
+from uuid import uuid4
 ALLOWED_TYPES = {'image/jpeg', 'image/png', 'image/gif', 'image/webp'}
 MAX_SIZE = 5 * 1024 * 1024  # ۵ مگابایت
 
@@ -52,7 +59,7 @@ class PostListView(ListView):
     def get_queryset(self):
 
         queryset = Post.accepted.select_related(
-            'author', 'category').prefetch_related('images')
+            'author', 'category')
         category_slug = self.kwargs.get('category_slug')
         if category_slug:
             self.category = get_object_or_404(Category, slug=category_slug)
@@ -69,7 +76,7 @@ class PostListView(ListView):
 
 def post_detail(request, slug):
     post = get_object_or_404(Post.accepted.select_related(
-        'author', 'category').prefetch_related('images'), slug=slug)
+        'author', 'category'), slug=slug)
     # اصلاح شد: قبلاً با هر رفرش صفحه تعداد بازدید زیاد می‌شد؛ حالا هر پست در هر session فقط یک بار شمرده می‌شود
     viewed_posts = request.session.get('viewed_posts', [])
     if post.pk not in viewed_posts:
@@ -111,6 +118,9 @@ def post_comment(request, slug):
             comment = form.save(commit=False)
             comment.post = post
             comment.save()
+            # اضافه شد: دیدگاه با active=False ذخیره می‌شود و نمایش داده نمی‌شود؛ قبلاً کاربر هیچ پیامی نمی‌دید و فکر می‌کرد ثبت نشده
+            messages.success(
+                request, 'دیدگاه شما ثبت شد و پس از تایید مدیر نمایش داده می‌شود.')
             return redirect('blog:post_detail', slug=post.slug)
     else:
         form = CommentForm()
@@ -158,9 +168,7 @@ def post_search(request):
                 content_similarity=TrigramSimilarity(
                     'plain_content', search_text
                 ),
-                image_description_similarity=TrigramSimilarity(
-                    'images__description', search_text
-                ),
+
                 category_name_similarity=TrigramSimilarity(
                     'category__name', search_text
                 )
@@ -169,7 +177,6 @@ def post_search(request):
                 similarity=Greatest(
                     F('title_similarity'),
                     F('content_similarity'),
-                    F('image_description_similarity'),
                     F('category_name_similarity'),
                 )
             )
@@ -177,18 +184,18 @@ def post_search(request):
                 Q(title__icontains=search_text) |
                 Q(plain_content__icontains=search_text) |
                 Q(similarity__gt=0.05) |
-                Q(images__description__icontains=search_text) |
                 Q(category__name__icontains=search_text)
             )
-            .order_by('-similarity')
-            .distinct()
+            .order_by('-similarity', '-pk')
         )
 
+    page = Paginator(posts, 10).get_page(request.GET.get('page'))
     return render(
         request,
         'blog/post_search.html',
         {
-            'posts': posts,
+            'posts': page.object_list,
+            'page_obj': page,
             'q': search_text,
         }
     )
@@ -213,17 +220,16 @@ def create_post(request):
             post = form.save(commit=False)
             post.author = request.user
             post.save()
-            for field_name in ("image_1", "image_2"):
-                uploaded = form.cleaned_data.get(field_name)
-                if uploaded:
-                    Image.objects.create(
-                        post=post, image_file=uploaded, description='')
             # حذف شد: بلوک ست کردن دوباره thumbnail_file و save دوم؛ چون thumbnail_file جزو فیلدهای فرم است و
             # form.save(commit=False) + post.save() خودش آن را ذخیره می‌کند
+            # اضافه شد: پیام موفقیت (با نمایش messages در base.html)
+            messages.success(
+                request, 'پست شما ثبت شد و پس از تایید مدیر منتشر می‌شود.')
             return redirect('blog:profile')
     else:
         form = CreatePostForm()
-    return render(request, 'blog/forms/create_post.html', {'form': form})
+    # اضافه شد: is_edit برای اینکه تمپلیت مشترک بداند در حالت ساخت است یا ویرایش
+    return render(request, 'blog/forms/create_post.html', {'form': form, 'is_edit': False})
 
 
 @login_required
@@ -231,6 +237,8 @@ def delete_post(request, slug):
     post = get_object_or_404(Post, slug=slug, author=request.user)
     if request.method == 'POST':
         post.delete()
+        # اضافه شد: پیام موفقیت حذف
+        messages.success(request, 'پست حذف شد.')
         return redirect('blog:profile')
     # اصلاح شد: قبلاً برای درخواست GET چیزی return نمی‌شد و خطا رخ می‌داد؛ حالا صفحه تایید حذف نمایش داده می‌شود
     return render(request, 'blog/forms/delete_post.html', {'post': post})
@@ -244,20 +252,19 @@ def edit_post(request, slug):
         if form.is_valid():
             post = form.save(commit=False)
             post.status = Post.Status.DRAFT  # Set the status to DRAFT when editing
-            post.author = request.user
+            # post.author = request.user
 
             post.save()
-            for field_name in ("image_1", "image_2"):
-                uploaded = form.cleaned_data.get(field_name)
-                if uploaded:
-                    Image.objects.create(
-                        post=post, image_file=uploaded, description='')
             # حذف شد: بلوک ست کردن دوباره thumbnail_file و save دوم؛ چون thumbnail_file جزو فیلدهای فرم است و
             # form.save(commit=False) + post.save() خودش آن را ذخیره می‌کند
+            # اضافه شد: پیام موفقیت؛ یادآوری اینکه پست ویرایش‌شده دوباره پیش‌نویس می‌شود
+            messages.success(
+                request, 'تغییرات ذخیره شد. پست شما تا تایید دوباره مدیر به حالت پیش‌نویس رفت.')
             return redirect('blog:profile')
     else:
         form = CreatePostForm(instance=post)
-    return render(request, 'blog/forms/create_post.html', {'form': form})
+    # اصلاح شد: قبلاً صفحه ویرایش هم عنوان «ایجاد پست جدید» داشت؛ حالا با is_edit=True عنوان و دکمه مخصوص ویرایش نمایش داده می‌شود
+    return render(request, 'blog/forms/create_post.html', {'form': form, 'is_edit': True, 'post': post})
 
 
 @login_required
@@ -272,13 +279,24 @@ def editor_image_upload(request):
         return JsonResponse({'error': {'message': 'فرمت عکس مجاز نیست.'}}, status=400)
     if file.size > MAX_SIZE:
         return JsonResponse({'error': {'message': 'حجم عکس بیشتر از ۵ مگابایت است.'}}, status=400)
-
     try:
-        image = Image.objects.create(image_file=file, uploaded_by=request.user)
-    except Exception:
+        with PILImage.open(file) as img:
+            img.thumbnail((1200, 900))
+            buffer = BytesIO()
+            img.save(buffer, format='WEBP', quality=85)
+            file_name = f'uploads/editor_images/{uuid4().hex}.webp'
+            path = default_storage.save(
+                file_name, ContentFile(buffer.getvalue()))
+    except (OSError, ValueError):
         return JsonResponse({'error': {'message': 'فایل عکس معتبر نیست.'}}, status=400)
+    return JsonResponse({'url': default_storage.url(path)})
 
-    return JsonResponse({'url': image.image_file.url})
+    # try:
+    #     image = Image.objects.create(image_file=file, uploaded_by=request.user)
+    # except Exception:
+    #     return JsonResponse({'error': {'message': 'فایل عکس معتبر نیست.'}}, status=400)
+
+    # return JsonResponse({'url': image.image_file.url})
 
 
 def view_other_profile(request, username):
@@ -286,7 +304,9 @@ def view_other_profile(request, username):
     posts = Post.accepted.filter(author=user).annotate(comments_count=Count(
         'comments', filter=Q(comments__active=True), distinct=True)).order_by('-created_at')
 
-    context = {'user': user, 'posts': posts}
+    # اصلاح شد: کلید context از 'user' به 'profile_user' تغییر کرد؛ 'user' متغیر کاربر لاگین‌کرده را در تمپلیت می‌پوشاند
+    # و تمپلیت هم برای عنوان صفحه از profile_user استفاده می‌کرد که قبلاً ارسال نمی‌شد
+    context = {'profile_user': user, 'posts': posts}
     return render(request, 'blog/other_profile.html', context)
 
 
@@ -294,6 +314,10 @@ class CustomPasswordChange(PasswordChangeView):
     def form_valid(self, form):
         response = super().form_valid(form)
         logout(self.request)
+        # اصلاح شد: قبلاً بعد از logout به password_change_done می‌رفت که لاگین لازم دارد، پس کاربر بدون هیچ پیامی
+        # به صفحه ورود پرت می‌شد؛ حالا پیام نمایش داده می‌شود و مستقیم به صفحه ورود می‌رود (success_url در urls.py دیگر override نمی‌شود)
+        messages.success(
+            self.request, 'رمز عبور شما تغییر کرد. لطفاً با رمز جدید دوباره وارد شوید.')
         return response
     # اصلاح شد: نام 'blog:login' وجود نداشت؛ نام درست مسیر ورود 'blog:user_login' است
     success_url = reverse_lazy('blog:user_login')
@@ -326,6 +350,8 @@ def edit_account(request):
         if user_form.is_valid() and acc_form.is_valid():
             user_form.save()
             acc_form.save()
+            # اضافه شد: پیام موفقیت
+            messages.success(request, 'اطلاعات حساب شما به‌روز شد.')
             # اصلاح شد: بعد از ذخیره موفق redirect انجام می‌شود تا با رفرش صفحه فرم دوباره ارسال نشود
             return redirect('blog:profile')
     else:

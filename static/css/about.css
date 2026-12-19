@@ -1,0 +1,32 @@
+/* about.css: استایل صفحه «درباره ما» */
+
+.about-page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 0 56px;
+}
+
+.about-card {
+    background: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: 14px;
+    padding: 32px;
+}
+
+.about-card h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin: 0 0 12px;
+}
+
+.about-card p {
+    line-height: 2;
+    color: #495057;
+    margin: 0 0 24px;
+}
+
+.about-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}

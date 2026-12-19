@@ -1,23 +1,27 @@
 
+{% load blog_tags %}
 {% if page_obj.has_other_pages %}
+{% page_numbers page_obj as numbers %}
 <nav class="pagination" aria-label="صفحه‌بندی">
 
     {% if page_obj.has_previous %}
-        <a href="?page={{ page_obj.previous_page_number }}">قبلی</a>
+        <a href="{% querystring page=page_obj.previous_page_number %}">قبلی</a>
     {% else %}
         <a class="disabled" aria-disabled="true">قبلی</a>
     {% endif %}
 
-    {% for i in page_obj.paginator.page_range %}
-        {% if page_obj.number == i %}
+    {% for i in numbers %}
+        {% if i == page_obj.paginator.ELLIPSIS %}
+            <span aria-hidden="true">…</span>
+        {% elif page_obj.number == i %}
             <a class="active" aria-current="page">{{ i }}</a>
         {% else %}
-            <a href="?page={{ i }}">{{ i }}</a>
+            <a href="{% querystring page=i %}">{{ i }}</a>
         {% endif %}
     {% endfor %}
 
     {% if page_obj.has_next %}
-        <a href="?page={{ page_obj.next_page_number }}">بعدی</a>
+        <a href="{% querystring page=page_obj.next_page_number %}">بعدی</a>
     {% else %}
         <a class="disabled" aria-disabled="true">بعدی</a>
     {% endif %}

@@ -1,18 +1,19 @@
 {% extends "base.html" %}
-
+{# بهبود ظاهر: صفحه تایید حذف داخل کارت با دکمه‌های واضح #}
+{% block title %}حذف پست | وبلاگ من{% endblock title %}
+{% block hero %}{% endblock hero %}
 {% block content %}
-
-    <h1>آیا از حذف مطلب مطمئن هستید؟</h1>
-
-    <p>{{ post.title }}</p>
-
-    <a href="{% url 'blog:profile' %}">
-        بازگشت
-    </a>
-
-    <form method="POST" onsubmit="return confirm('آیا از حذف این پست مطمئن هستید؟');">
-        {% csrf_token %}
-        <button type="submit">حذف پست</button>
-    </form>
-
+<div class="auth-wrap">
+    <div class="auth-card text-center">
+        <div class="auth-icon danger">!</div>
+        <h1>آیا از حذف این مطلب مطمئن هستید؟</h1>
+        <p class="auth-subtitle"><strong>{{ post.title }}</strong><br>پس از حذف، امکان بازگردانی وجود ندارد.</p>
+        {# اصلاح شد: confirm جاوااسکریپت حذف شد؛ خود این صفحه تایید حذف است و پرسیدن دوباره لازم نیست #}
+        <form method="POST" class="form-actions-row justify-content-center">
+            {% csrf_token %}
+            <button type="submit" class="btn-danger-soft">بله، حذف شود</button>
+            <a href="{% url 'blog:profile' %}" class="btn-soft">انصراف</a>
+        </form>
+    </div>
+</div>
 {% endblock content %}

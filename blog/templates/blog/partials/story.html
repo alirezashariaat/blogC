@@ -1,0 +1,28 @@
+{% load jformat %}
+<article class="story">
+    {% if post.thumbnail_file %}
+        <div class="story-cover">
+            <img src="{{ post.thumbnail_file.url }}" alt="" decoding="async"
+                 {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+        </div>
+    {% endif %}
+    <div class="story-body">
+        <div class="story-meta">
+            {% if post.category %}
+                <a class="story-topic" href="{{ post.category.get_absolute_url }}">{{ post.category.name }}</a>
+            {% endif %}
+            {% if post.published_at %}
+                <time dir="ltr" datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|jformat:"%Y/%m/%d" }}</time>
+            {% endif %}
+            <span>{{ post.reading_time }} دقیقه مطالعه</span>
+        </div>
+        <h2><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
+        {% with excerpt=post.content|striptags|truncatewords:36 %}
+            {% if excerpt %}<p>{{ excerpt }}</p>{% endif %}
+        {% endwith %}
+        <div class="story-links">
+            <a href="{% url 'blog:other_profile' post.author.username %}"><bdi>{{ post.author.get_full_name|default:post.author.username }}</bdi></a>
+            <a href="{{ post.get_absolute_url }}" aria-label="ادامهٔ مطلب، {{ post.title }}">ادامهٔ مطلب ←</a>
+        </div>
+    </div>
+</article>

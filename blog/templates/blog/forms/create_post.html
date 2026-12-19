@@ -1,174 +1,13 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}ایجاد پست جدید | وبلاگ من{% endblock title %}
+{# اصلاح شد: این تمپلیت برای ساخت و ویرایش مشترک است؛ عنوان‌ها و دکمه بر اساس is_edit تغییر می‌کنند #}
+{% block title %}{% if is_edit %}ویرایش پست{% else %}ایجاد پست جدید{% endif %} | وبلاگ من{% endblock title %}
+{% block hero %}{% endblock hero %}
 
 {% block extra_head %}
-<style>
-    .create-post-page {
-        direction: rtl;
-        max-width: 850px;
-        margin: 0 auto;
-    }
-
-    .create-post-header {
-        margin-bottom: 25px;
-    }
-
-    .create-post-header h1 {
-        font-size: 1.6rem;
-        font-weight: 800;
-        color: #172337;
-        margin-bottom: 8px;
-    }
-
-    .create-post-header p {
-        color: #64748b;
-        font-size: 14px;
-    }
-
-    .create-post-form {
-        background: #fff;
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        padding: 28px;
-    }
-
-    .create-post-form p {
-        margin-bottom: 22px;
-    }
-
-    .create-post-form label {
-        display: block;
-        margin-bottom: 8px;
-        color: #334155;
-        font-size: 14px;
-        font-weight: 600;
-    }
-
-    .create-post-form input[type="text"],
-    .create-post-form input[type="email"],
-    .create-post-form input[type="url"],
-    .create-post-form textarea,
-    .create-post-form select {
-        width: 100%;
-        padding: 12px 14px;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        background: #f8fafc;
-        color: #263449;
-        font-family: inherit;
-        font-size: 14px;
-        outline: none;
-        transition: border-color .2s, box-shadow .2s, background .2s;
-    }
-
-    .create-post-form input:focus,
-    .create-post-form textarea:focus,
-    .create-post-form select:focus {
-        border-color: #3b82f6;
-        background: #fff;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
-    }
-
-    .create-post-form textarea {
-        min-height: 220px;
-        resize: vertical;
-        line-height: 2;
-    }
-
-    .create-post-form input[type="file"] {
-        width: 100%;
-        padding: 12px;
-        border: 1px dashed #cbd5e1;
-        border-radius: 10px;
-        background: #f8fafc;
-        font-family: inherit;
-        font-size: 13px;
-    }
-
-    .create-post-form input[type="file"]:hover {
-        border-color: #3b82f6;
-        background: #eff6ff;
-    }
-
-    .create-post-form .helptext {
-        display: block;
-        margin-top: 6px;
-        color: #94a3b8;
-        font-size: 12px;
-    }
-
-    .create-post-form ul.errorlist {
-        list-style: none;
-        color: #dc2626;
-        background: #fef2f2;
-        border: 1px solid #fecaca;
-        border-radius: 8px;
-        padding: 10px 12px;
-        margin-bottom: 10px;
-        font-size: 13px;
-    }
-
-    .form-actions {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-        padding-top: 20px;
-        margin-top: 10px;
-        border-top: 1px solid #e2e8f0;
-    }
-
-    .form-actions button {
-        font-family: inherit;
-        cursor: pointer;
-    }
-
-    .form-actions .btn-primary {
-        padding: 10px 22px;
-        border-radius: 9px;
-        font-size: 14px;
-    }
-
-    .cancel-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 10px 18px;
-        border: 1px solid #e2e8f0;
-        border-radius: 9px;
-        background: #fff;
-        color: #64748b;
-        font-size: 14px;
-        transition: background .2s;
-    }
-
-    .cancel-btn:hover {
-        background: #f8fafc;
-    }
-
-    @media (max-width: 600px) {
-        .create-post-form {
-            padding: 18px;
-        }
-
-        .create-post-header h1 {
-            font-size: 1.35rem;
-        }
-
-        .form-actions {
-            flex-direction: column;
-            align-items: stretch;
-        }
-
-        .form-actions button,
-        .form-actions a {
-            width: 100%;
-        }
-    }
-    .ck-editor__editable { min-height: 300px; direction: rtl; text-align: right; line-height: 2; }
-    .ck.ck-editor { margin-bottom: 10px; }
-</style>
+    {# اصلاح شد: CSS این صفحه از داخل تمپلیت به فایل static/css/create_post.css منتقل شد #}
+    <link rel="stylesheet" href="{% static 'css/create_post.css' %}">
     {{ form.media }}
 {% endblock extra_head %}
 
@@ -177,8 +16,14 @@
 <div class="create-post-page">
 
     <div class="create-post-header">
-        <h1>ایجاد پست جدید</h1>
-        <p>مطلب جدید خود را بنویسید و با دیگران به اشتراک بگذارید.</p>
+        {% if is_edit %}
+            <h1>ویرایش پست «{{ post.title }}»</h1>
+            {# اضافه شد: هشدار اینکه پست بعد از ویرایش پیش‌نویس می‌شود (ویوی edit_post وضعیت را DRAFT می‌کند) #}
+            <p class="edit-warning">توجه: پس از ذخیره تغییرات، پست به حالت پیش‌نویس برمی‌گردد و تا تایید دوباره مدیر نمایش داده نمی‌شود.</p>
+        {% else %}
+            <h1>ایجاد پست جدید</h1>
+            <p>نوشتهٔ شما پس از تأیید مدیر منتشر می‌شود.</p>
+        {% endif %}
     </div>
 
     <form method="post"
@@ -188,10 +33,15 @@
         {% csrf_token %}
 
         {{ form.as_p }}
+        <div class="cover-hint">
+            <img id="thumbnail-preview" alt="پیش‌نمایش تصویر شاخص"
+                 {% if post.thumbnail_file %}src="{{ post.thumbnail_file.url }}"{% else %}hidden{% endif %}>
+            <p>تصویر شاخص اختیاری است. اگر آن را خالی بگذارید، اولین تصویر بارگذاری‌شده در متن به‌عنوان تصویر شاخص انتخاب می‌شود.</p>
+        </div>
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">
-                ایجاد پست
+                {% if is_edit %}ذخیره تغییرات{% else %}ایجاد پست{% endif %}
             </button>
 
             <a href="{% url 'blog:profile' %}" class="cancel-btn">
@@ -204,3 +54,29 @@
 </div>
 
 {% endblock content %}
+
+{% block extra_js %}
+<script>
+    (() => {
+        const input = document.getElementById('{{ form.thumbnail_file.id_for_label|escapejs }}');
+        const preview = document.getElementById('thumbnail-preview');
+        const clear = document.getElementById('thumbnail_file-clear_id');
+        const original = preview.getAttribute('src');
+        let localUrl;
+
+        function updatePreview() {
+            if (localUrl) URL.revokeObjectURL(localUrl);
+            const file = input.files[0];
+            localUrl = file ? URL.createObjectURL(file) : null;
+            const source = localUrl || (!clear?.checked && original);
+            preview.hidden = !source;
+            if (source) preview.src = source;
+            else preview.removeAttribute('src');
+        }
+
+        input.addEventListener('change', updatePreview);
+        clear?.addEventListener('change', updatePreview);
+        preview.addEventListener('error', () => { preview.hidden = true; });
+    })();
+</script>
+{% endblock %}

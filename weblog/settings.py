@@ -140,6 +140,7 @@ CKEDITOR_5_UPLOAD_PATH = "uploads/ckeditor/"
 CKEDITOR_5_FILE_STORAGE = "django.core.files.storage.FileSystemStorage"
 CKEDITOR_5_UPLOAD_FILE_TYPES = ["jpeg", "png", "gif", "webp", "jpg"]
 CKEDITOR_5_FILE_UPLOAD_PERMISSION = "authenticated"
+CK_EDITOR_5_UPLOAD_FILE_VIEW_NAME = 'blog:editor_image_upload'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
@@ -178,9 +179,6 @@ CKEDITOR_5_CONFIGS = {
                 {'model': 'heading3', 'view': 'h3', 'title': 'عنوان ۳',
                     'class': 'ck-heading_heading3'},
             ]
-        },
-        'simpleUpload': {
-            'uploadUrl': '/blog/editor/upload/',   # با پیشوند واقعی اپ خودت هماهنگ کن
         },
     },
 }

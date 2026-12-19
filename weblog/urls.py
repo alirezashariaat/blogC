@@ -18,9 +18,12 @@ from django.contrib import admin
 from django.conf.urls.static import static
 from django.conf import settings
 from django.urls import path, include
+from django.views.generic import RedirectView
 
 
 urlpatterns = [
+    # اضافه شد: آدرس ریشه سایت (/) قبلاً 404 می‌داد؛ حالا به صفحه اصلی وبلاگ هدایت می‌شود
+    path('', RedirectView.as_view(pattern_name='blog:index'), name='home'),
     path('admin/', admin.site.urls),
     path('blog/', include('blog.urls', namespace='blog')),
     path('ticket/', include('ticket.urls', namespace='ticket')),

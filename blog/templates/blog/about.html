@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+{# اضافه شد: صفحه «درباره ما»؛ لینکش در منو و فوتر بود ولی صفحه وجود نداشت و 404 می‌داد #}
+
+{% block title %}درباره ما | وبلاگ من{% endblock title %}
+
+{% block hero_title %}درباره ما{% endblock hero_title %}
+
+{% block hero_description %}
+آشنایی با وبلاگ و نویسندگان آن
+{% endblock hero_description %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/about.css' %}">
+{% endblock extra_head %}
+
+{% block content %}
+<div class="about-page">
+    <section class="about-card">
+        <h2>این وبلاگ چیست؟</h2>
+        <p>
+            اینجا فضایی برای یادگیری، اشتراک‌گذاری تجربیات و قدم‌گذاشتن به سمت بهتر شدن است.
+            نویسندگان این وبلاگ ایده‌ها، تجربیات و یادداشت‌های خود را با دیگران به اشتراک می‌گذارند.
+        </p>
+
+        <h2>شما هم بنویسید</h2>
+        <p>
+            با ساخت حساب کاربری می‌توانید مطالب خود را منتشر کنید. هر مطلب پس از بررسی و تایید در وبلاگ نمایش داده می‌شود.
+        </p>
+
+        <div class="about-actions">
+            <a href="{% url 'blog:post_list' %}" class="btn btn-primary">مطالعه مطالب</a>
+            <a href="{% url 'ticket:ticket' %}" class="btn btn-outline-secondary">تماس با ما</a>
+        </div>
+    </section>
+</div>
+{% endblock content %}

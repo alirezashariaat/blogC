@@ -1,0 +1,23 @@
+/* other_profile.css: فقط تفاوت‌های صفحه پروفایل دیگران؛ بقیه قوانین از profile.css می‌آید */
+
+.posts-table {
+    min-width: 650px;
+}
+
+.empty-posts p {
+    margin-bottom: 0;
+}
+
+.profile-avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #e9ecef;
+    color: #495057;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+}

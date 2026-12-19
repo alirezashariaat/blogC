@@ -1,8 +1,10 @@
+
 from django import forms
 from .models import Category, Comment, Post, Account
 from django_ckeditor_5.widgets import CKEditor5Widget
 from django.contrib.auth.models import User
 from django.contrib.auth import password_validation
+from bs4 import BeautifulSoup
 
 
 class CommentForm(forms.ModelForm):
@@ -34,32 +36,53 @@ class CreatePostForm(forms.ModelForm):
 
     def clean_content(self):
         content = self.cleaned_data.get('content', '')
-        if not content or not content.strip():
-            raise forms.ValidationError('محتوا نمی‌تواند خالی باشد.')
+
+        soup = BeautifulSoup(content or '', 'html.parser')
+
+        # استخراج متن و حذف فاصله‌های نامرئی
+        text = soup.get_text(strip=True).replace('\u200b', '').strip()
+
+        # بررسی وجود حداقل یک تصویر دارای آدرس
+        has_image = any(
+            img['src'].strip()
+            for img in soup.find_all('img', src=True)
+        )
+
+        if not text and not has_image:
+            raise forms.ValidationError(
+                'محتوا نمی‌تواند خالی باشد.'
+            )
+
         return content
-    image_1 = forms.ImageField(label="تصویر 1 ", required=False)
-    image_2 = forms.ImageField(label="تصویر 2 ", required=False)
 
     class Meta:
         model = Post
-        fields = ['title', 'content', 'thumbnail_file', 'image_1', 'image_2']
+        # اصلاح شد: 'category' به فیلدها اضافه شد؛ __init__ فیلد category را تنظیم می‌کرد ولی در fields نبود
+        # و صفحه‌های ساخت و ویرایش پست با خطای KeyError: 'category' کرش می‌کردند
+        fields = ['title', 'category', 'content',
+                  'thumbnail_file',]
+        # fields = ['title', 'category', 'content',
+        #                   'thumbnail_file', 'image_1', 'image_2']
         widgets = {'content': CKEditor5Widget(config_name='default')}
 
 
-class UserRegForm(forms.ModelForm):
+class UniqueEmailMixin:
+    def clean_email(self):
+        email = self.cleaned_data['email']
+        others = User.objects.exclude(pk=self.instance.pk)
+        if email and others.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                'این ایمیل قبلاً در سیستم ثبت شده است.')
+        return email
+
+
+class UserRegForm(UniqueEmailMixin, forms.ModelForm):
     password = forms.CharField(
         label='رمز عبور', max_length=200, widget=forms.PasswordInput
     )
     password2 = forms.CharField(
         label='تکرار رمز عبور', max_length=200, widget=forms.PasswordInput
     )
-
-    def clean_email(self):
-        email = self.cleaned_data.get('email')
-        if email and User.objects.filter(email=email).exists():
-            raise forms.ValidationError(
-                'این ایمیل قبلاً در سیستم ثبت شده است.')
-        return email
 
     class Meta:
         model = User
@@ -86,7 +109,7 @@ class UserRegForm(forms.ModelForm):
 #         label='رمز عبور', widget=forms.PasswordInput, max_length=200, required=True)
 
 
-class UserEditForm(forms.ModelForm):
+class UserEditForm(UniqueEmailMixin, forms.ModelForm):
     class Meta:
         model = User
         fields = ['first_name', 'last_name', 'email']

@@ -2,11 +2,14 @@
 from django.conf.urls.static import static
 from django.conf import settings
 from django.urls import path, reverse_lazy
+from django.views.generic import TemplateView
 from . import views
 from django.contrib.auth import views as auth_views
 app_name = 'blog'
 urlpatterns = [
     path('', views.index, name='index'),
+    # اضافه شد: صفحه «درباره ما» که در منو لینک داشت ولی وجود نداشت
+    path('about/', TemplateView.as_view(template_name='blog/about.html'), name='about'),
     path("posts/<str:slug>/", views.post_detail, name="post_detail"),
     path("posts/", views.PostListView.as_view(), name='post_list'),
     path("posts/<str:slug>/comment", views.post_comment, name='post_comment'),
@@ -25,11 +28,14 @@ urlpatterns = [
     path("profile/edit_post/<str:slug>/", views.edit_post, name='edit_post'),
     path('editor/upload/', views.editor_image_upload, name='editor_image_upload'),
     path('profile/<str:username>/', views.view_other_profile, name='other_profile'),
-    path('password-change/', views.CustomPasswordChange.as_view(template_name='registration/password_change.html', success_url=reverse_lazy('blog:password_change_done')),
+    # اصلاح شد: success_url=password_change_done حذف شد؛ آن صفحه لاگین لازم دارد ولی کاربر بعد از تغییر رمز logout می‌شود و هیچ‌وقت آن را نمی‌دید.
+    # حالا success_url خود کلاس (صفحه ورود) همراه با پیام استفاده می‌شود
+    path('password-change/', views.CustomPasswordChange.as_view(template_name='registration/password_change.html'),
          name='password_change'),
     path('password-change/done/', auth_views.PasswordChangeDoneView.as_view(template_name='registration/password_change_done.html'),
          name='password_change_done'),
-    path('password-reset/', auth_views.PasswordResetView.as_view(template_name='registration/password_reset_form.html', email_template_name='registration/password_reset_email.html', html_email_template_name='registration/password_reset_email.html', success_url=reverse_lazy('blog:password_reset_done')),
+    # اصلاح شد: نسخه متنی ایمیل بازیابی رمز قبلاً از همان فایل HTML ساخته می‌شد و تگ‌های خام داشت؛ حالا فایل جدای .txt دارد
+    path('password-reset/', auth_views.PasswordResetView.as_view(template_name='registration/password_reset_form.html', email_template_name='registration/password_reset_email.txt', html_email_template_name='registration/password_reset_email.html', success_url=reverse_lazy('blog:password_reset_done')),
          name='password_reset'),
     path('password-reset/done/', auth_views.PasswordResetDoneView.as_view(template_name='registration/password_reset_done.html'),
          name='password_reset_done'),

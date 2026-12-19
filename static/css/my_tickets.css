@@ -1,0 +1,11 @@
+/* my_tickets.css: استایل‌های منتقل‌شده از ticket/templates/forms/my_tickets.html */
+
+.page { max-width: 760px; margin: 0 auto; padding: 56px 24px 80px; }
+.page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+.page-head h1 { font-size: 26px; font-weight: 800; margin: 0; color: var(--ink); }
+.ticket-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; margin-bottom: 14px; }
+.ticket-card h3 { margin: 0 0 6px; font-size: 16px; color: var(--ink); }
+.ticket-meta { font-size: 13px; color: var(--ink-soft); margin-bottom: 12px; }
+.ticket-card p { margin: 0; font-size: 14px; line-height: 1.9; }
+.ticket-response { margin-top: 14px; padding: 12px 16px; border-radius: 8px; background: var(--accent-soft); }
+.empty { color: var(--ink-soft); font-size: 14px; }

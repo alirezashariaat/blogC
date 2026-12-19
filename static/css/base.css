@@ -1,0 +1,1070 @@
+/* base.css: استایل‌های منتقل‌شده از templates/base.html */
+
+:root {
+    --primary: #3b82f6;
+    --primary-dark: #2563eb;
+    --dark: #172337;
+    --text: #263449;
+    --muted: #64748b;
+    --background: #f5f8fc;
+    --white: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-soft: #eff6ff;
+    /* اصلاح شد: این متغیر در post_detail.css استفاده می‌شد ولی تعریف نشده بود */
+    --accent-dark: #2563eb;
+    --ink: #172337;
+    --ink-soft: #64748b;
+    --line: #e2e8f0;
+    --paper: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: "Vazirmatn", Tahoma, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.9;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* Header — بهبود ظاهر: منوی موبایل، لینک فعال، منوی کاربر */
+
+.skip-link {
+    position: absolute;
+    top: -60px;
+    right: 16px;
+    z-index: 1000;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #fff;
+    transition: top .2s;
+}
+
+.skip-link:focus {
+    top: 12px;
+    color: #fff;
+}
+
+.header {
+    background: var(--dark);
+    color: var(--white);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.12);
+}
+
+.navbar {
+    max-width: 1232px;
+    margin: auto;
+    padding: 12px 28px;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    white-space: nowrap;
+    color: #fff;
+}
+
+.logo:hover {
+    color: #fff;
+}
+
+
+/* روی دسکتاپ بخش collapse همیشه باز است */
+.nav-collapse {
+    flex: 1;
+}
+
+@media (min-width: 992px) {
+    .nav-collapse.collapse {
+        display: flex !important;
+        align-items: center;
+        gap: 24px;
+    }
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    list-style: none;
+    margin: 0 auto 0 0;
+    padding: 0;
+    margin-inline-end: auto;
+}
+
+.nav-links a {
+    display: block;
+    padding: 7px 14px;
+    border-radius: 9px;
+    color: #dbe4f0;
+    font-size: 14px;
+    transition: color .2s, background .2s;
+}
+
+.nav-links a:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, .06);
+}
+
+.nav-links a.active {
+    color: #fff;
+    background: rgba(59, 130, 246, .22);
+    font-weight: 600;
+}
+
+.nav-toggle {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 42px;
+    height: 42px;
+    padding: 0 10px;
+    border: 1px solid #3b475b;
+    border-radius: 10px;
+    background: #29374c;
+    cursor: pointer;
+}
+
+.nav-toggle span {
+    display: block;
+    height: 2px;
+    border-radius: 2px;
+    background: #dbe4f0;
+    transition: transform .25s, opacity .25s;
+}
+
+.nav-toggle[aria-expanded="true"] span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
+
+.nav-toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+}
+
+.nav-toggle[aria-expanded="true"] span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+}
+
+/* بخش کاربر */
+
+.nav-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.nav-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background .2s, color .2s, border-color .2s;
+}
+
+.nav-btn-ghost {
+    color: #dbe4f0;
+    border: 1px solid #3b475b;
+}
+
+.nav-btn-ghost:hover {
+    color: #fff;
+    border-color: #64748b;
+}
+
+.nav-btn-primary {
+    color: #fff;
+    background: var(--primary);
+    border: 1px solid var(--primary);
+}
+
+.nav-btn-primary:hover {
+    color: #fff;
+    background: var(--primary-dark);
+}
+
+.user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px 4px 12px;
+    border: 1px solid #3b475b;
+    border-radius: 999px;
+    background: #29374c;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.user-chip:hover,
+.user-chip[aria-expanded="true"] {
+    border-color: var(--primary);
+}
+
+.user-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.user-name {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nav-user .dropdown-menu {
+    min-width: 210px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, .14);
+    font-size: 14px;
+}
+
+.nav-user .dropdown-item {
+    padding: 8px 12px;
+    border-radius: 8px;
+    text-align: right;
+}
+
+.nav-user .dropdown-item:active {
+    background: var(--primary);
+    color: #fff;
+}
+
+/* جستجو */
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 4px;
+    border: 1px solid #3b475b;
+    border-radius: 12px;
+    background: #29374c;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.search-box:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, .15);
+}
+
+.search-box input {
+    width: 170px;
+    min-width: 0;
+    padding: 8px 10px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: white;
+    font-family: inherit;
+    font-size: 13px;
+
+}
+
+.search-box input::placeholder {
+    color: #a9b7ca;
+}
+
+
+
+.search-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 9px;
+    background: var(--primary);
+    color: white;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.search-icon:hover {
+    background: var(--primary-dark);
+}
+
+.search-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Hero */
+
+.hero {
+    background:
+        linear-gradient(
+            110deg, #255078, #172b49 75%
+        );
+    color: white;
+    text-align: center;
+    padding: 65px 20px 75px;
+}
+
+.hero h1 {
+    font-size: clamp(30px, 5vw, 46px);
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    color: #e0eaff;
+    font-size: 16px;
+}
+
+.hero-line {
+    width: 65px;
+    height: 4px;
+    border-radius: 10px;
+    background: #60a5fa;
+    margin: 24px auto 0;
+}
+
+/* بهبود ظاهر: هیروی جمع‌وجور برای صفحه‌های داخلی؛ هیروی بزرگ فقط در صفحه اصلی */
+.hero-compact {
+    padding: 34px 20px 38px;
+}
+
+.hero-compact h1 {
+    font-size: clamp(24px, 3.4vw, 32px);
+    margin-bottom: 6px;
+}
+
+.hero-compact p {
+    font-size: 14px;
+}
+
+.hero-compact .hero-line {
+    display: none;
+}
+
+/* Main Content */
+
+main {
+    width: 100%;
+    max-width: 1232px;
+    margin: 0 auto;
+    padding: 35px 28px 50px;
+    flex: 1;
+}
+
+.content-wrapper {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 30px;
+    min-height: 300px;
+    box-shadow: 0 8px 30px rgba(30, 58, 95, 0.04);
+}
+
+/* Footer */
+
+.footer {
+    background: var(--dark);
+    color: #dbe4f0;
+    padding: 38px 28px 18px;
+    margin-top: auto;
+}
+
+.footer-container {
+    max-width: 1232px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+    padding-bottom: 30px;
+}
+
+.footer h3 {
+    color: white;
+    font-size: 17px;
+    margin-bottom: 14px;
+}
+
+.footer p {
+    color: #b7c4d6;
+    font-size: 14px;
+}
+
+.footer-links {
+    list-style: none;
+}
+
+.footer-links li {
+    margin-bottom: 7px;
+}
+
+.footer-links a {
+    color: #b7c4d6;
+    font-size: 14px;
+    transition: color 0.2s;
+}
+
+.footer-links a:hover {
+    color: #60a5fa;
+}
+
+.footer-bottom {
+    max-width: 1232px;
+    margin: auto;
+    padding-top: 18px;
+    border-top: 1px solid #3b475b;
+    text-align: center;
+    color: #a9b7ca;
+    font-size: 13px;
+}
+
+/* Responsive */
+
+@media (max-width: 991.98px) {
+    .navbar {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .nav-toggle {
+        display: flex;
+    }
+
+    .nav-collapse {
+        flex-basis: 100%;
+    }
+
+    .nav-collapse.show,
+    .nav-collapse.collapsing {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        padding: 10px 0 6px;
+    }
+
+    .nav-links {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+        margin: 0;
+    }
+
+    .nav-links a {
+        padding: 10px 14px;
+        font-size: 15px;
+    }
+
+    .search-box input,
+    .search-box input:focus {
+        width: 100%;
+        flex: 1;
+    }
+
+    .nav-user {
+        justify-content: flex-start;
+        padding-top: 10px;
+        border-top: 1px solid #3b475b;
+    }
+
+    .nav-user .nav-btn {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .footer-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 550px) {
+    .navbar {
+        padding: 10px 16px;
+    }
+
+    .hero {
+        padding: 45px 16px 55px;
+    }
+
+    .hero-compact {
+        padding: 24px 16px 26px;
+    }
+
+    main {
+        padding: 16px 12px 28px;
+    }
+
+    .content-wrapper {
+        padding: 18px;
+        border-radius: 14px;
+    }
+
+    .footer-container {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+}
+
+    /* Latest Posts */
+
+    .last-posts {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 8px 25px rgba(30, 58, 95, 0.04);
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-bottom: 16px;
+        margin-bottom: 12px;
+        border-bottom: 1px solid #eaf0f7;
+    }
+
+    .section-heading h2 {
+        font-size: 19px;
+        font-weight: 800;
+        color: #172337;
+    }
+
+    .heading-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #eff6ff;
+        color: #3b82f6;
+        font-size: 21px;
+    }
+
+    .last-posts-list {
+        list-style: none;
+    }
+
+    .last-posts-list li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 8px;
+        border-bottom: 1px solid #f1f5f9;
+        transition: background 0.2s ease;
+    }
+
+    .last-posts-list li:last-child {
+        border-bottom: none;
+    }
+
+    .last-posts-list li:not(.empty):hover {
+        background: #f8faff;
+        border-radius: 9px;
+    }
+
+    .post-bullet {
+        width: 8px;
+        height: 8px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: #3b82f6;
+    }
+
+    .last-posts-list a {
+        flex: 1;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 500;
+        transition: color 0.2s ease;
+    }
+
+    .last-posts-list a:hover {
+        color: #2563eb;
+    }
+
+    .post-arrow {
+        color: #94a3b8;
+        font-size: 16px;
+        transition: transform 0.2s ease;
+    }
+
+    .last-posts-list li:hover .post-arrow {
+        color: #3b82f6;
+        transform: translateX(-3px);
+    }
+
+    .last-posts-list .empty {
+        justify-content: center;
+        padding: 25px 10px;
+        color: #94a3b8;
+        font-size: 14px;
+    }
+    /* Pagination */
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 40px 0 15px;
+        direction: rtl;
+    }
+
+    .pagination a {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        min-width: 42px;
+        height: 42px;
+        padding: 0 14px;
+
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+
+        background: #ffffff;
+        color: #334155;
+
+        font-family: "Vazirmatn", Tahoma, sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+
+        text-decoration: none;
+        transition: all 0.25s ease;
+    }
+
+    /* Hover */
+
+    .pagination a:not(.disabled):not(.active):hover {
+        background: #eff6ff;
+        color: #2563eb;
+        border-color: #93c5fd;
+        transform: translateY(-2px);
+    }
+
+    /* Active page */
+
+    .pagination a.active {
+        background: #3b82f6;
+        color: #ffffff;
+        border-color: #3b82f6;
+        font-weight: 700;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+        cursor: default;
+    }
+
+    /* Disabled links */
+
+    .pagination a.disabled {
+        background: #f1f5f9;
+        color: #94a3b8;
+        border-color: #e2e8f0;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    /* Mobile */
+
+    @media (max-width: 480px) {
+        .pagination {
+            gap: 5px;
+            margin-top: 25px;
+        }
+
+        .pagination a {
+            min-width: 36px;
+            height: 36px;
+            padding: 0 9px;
+            border-radius: 9px;
+            font-size: 13px;
+        }
+    }
+
+/* اضافه شد: فاصله پیام‌های سراسری (messages) */
+.site-messages {
+    margin-bottom: 24px;
+}
+
+/* ===== بهبود ظاهر: استایل‌های مشترک ===== */
+
+/* فوکوس واضح برای کاربران صفحه‌کلید */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid rgba(59, 130, 246, .45);
+    outline-offset: 2px;
+}
+
+main:focus {
+    outline: none;
+}
+
+.footer-inline-link {
+    color: #93c5fd;
+}
+
+.footer-inline-link:hover {
+    color: #fff;
+}
+
+/* پیام‌ها */
+.site-messages .alert {
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+/* کارت فرم‌های ساده (ورود، ثبت‌نام، رمز عبور، ویرایش حساب، حذف پست) */
+.auth-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 12px 0 24px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 460px;
+}
+
+.auth-card.wide {
+    max-width: 640px;
+}
+
+.auth-card h1 {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 6px;
+}
+
+.auth-card .auth-subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+.auth-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 14px;
+    border-radius: 14px;
+    background: var(--accent-soft);
+    color: var(--primary);
+    font-size: 24px;
+}
+
+.auth-icon.success {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.auth-icon.danger {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.form-card p {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+}
+
+.form-card label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.form-card input[type="text"],
+.form-card input[type="email"],
+.form-card input[type="password"],
+.form-card input[type="number"],
+.form-card input[type="date"],
+.form-card input[type="url"],
+.form-card input[type="tel"],
+.form-card select,
+.form-card textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: #f8fafc;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+.form-card textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.form-card input[type="file"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 11px;
+    background: #f8fafc;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.form-card input:focus,
+.form-card select:focus,
+.form-card textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, .12);
+}
+
+.form-card .helptext {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.form-card .helptext ul {
+    margin: 4px 0 0;
+    padding-right: 18px;
+}
+
+.errorlist {
+    list-style: none;
+    margin: 0 0 8px;
+    padding: 0;
+}
+
+.errorlist li {
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 13px;
+}
+
+.form-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.btn-main,
+.btn-soft,
+.btn-danger-soft {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 22px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, color .2s, transform .15s;
+}
+
+.btn-main {
+    background: var(--primary);
+    color: #fff;
+}
+
+.btn-main:hover {
+    background: var(--primary-dark);
+    color: #fff;
+}
+
+.btn-main:active,
+.btn-soft:active,
+.btn-danger-soft:active {
+    transform: translateY(1px);
+}
+
+.btn-soft {
+    background: #fff;
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.btn-soft:hover {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+    color: var(--ink);
+}
+
+.btn-danger-soft {
+    background: #dc2626;
+    color: #fff;
+}
+
+.btn-danger-soft:hover {
+    background: #b91c1c;
+    color: #fff;
+}
+
+.btn-block {
+    width: 100%;
+}
+
+.auth-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+}
+
+.auth-links a {
+    color: var(--primary-dark);
+}
+
+.auth-links a:hover {
+    text-decoration: underline;
+}
+
+.form-section-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+    margin: 8px 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+/* حالت جاسازی‌شده لیست آخرین پست‌ها (بدون کارت و عنوان تکراری) */
+.last-posts.last-posts--plain {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* اصلاح شد: بوتسترپ RTL به لیست‌ها padding راست می‌دهد؛ لیست‌های بدون بولت سایت نباید تورفتگی داشته باشند */
+.footer-links,
+.last-posts-list {
+    padding: 0;
+    margin: 0;
+}
+
+html { scroll-padding-top: 6rem; }
+.hero, .auth-card, .content-wrapper { overflow-wrap: anywhere; }
+.form-card input[aria-invalid="true"],
+.form-card textarea[aria-invalid="true"] { border-color: #b42318; }
+.form-card input[type="email"] { direction: ltr; }
+.password-toggle {
+    display: block;
+    margin-inline-start: auto;
+    padding: 8px 0;
+    background: transparent;
+    border: 0;
+    color: #1d4ed8;
+    font-size: .875rem;
+}
+@media (max-width: 991.98px) {
+    .header { max-height: 85dvh; overflow-y: auto; }
+    .nav-user .dropdown-menu.show { position: static !important; transform: none !important; }
+    .nav-user .dropdown { width: 100%; }
+}
+@media (max-width: 550px) {
+    .form-card input, .form-card select, .form-card textarea { font-size: 16px; }
+    .pagination a { min-width: 40px; height: 44px; }
+}
+
+.logo { display: inline-flex; align-items: center; gap: 9px; }
+.nav-links a.active { color: #91efd8; }
+.header .search-icon, .nav-btn-primary { background: #245cd1; }
+.hero p { margin: 0; }
+.page-post_detail main { max-width: 1000px; }
+@media (max-width: 991.98px) {
+    .header .navbar { flex-wrap: wrap; }
+    .header .nav-collapse { flex-basis: 100%; }
+    .header .search-box input { flex: 1; min-width: 0; }
+}
+
+.content-wrapper:has(> :is(.auth-wrap, .create-post-page, .user-dashboard)) {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+}
+.auth-card {
+    padding: clamp(20px, 4vw, 36px);
+    max-width: 510px;
+    background: white;
+    border: 1px solid var(--border);
+    border-top: 4px solid #148775;
+    border-radius: 20px;
+    box-shadow: 0 12px 36px #1837650c;
+}
+.auth-card h1 { line-height: 1.6; }
+.auth-card .auth-subtitle { color: #50627a; }
+.auth-card .btn-main { background: #2158c2; }
+.auth-card .btn-main:hover { background: #184398; }
+.auth-card input[type="file"] { max-width: 100%; }
+@media (min-width: 992px) and (max-width: 1120px) {
+    .navbar, .nav-collapse.collapse { gap: 14px; }
+    .nav-links a { padding-inline: 8px; }
+    .search-box input { width: 135px; }
+}

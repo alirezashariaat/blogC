@@ -1,12 +1,23 @@
 {% extends "base.html" %}
+{# بهبود ظاهر: فرم ورود قبلاً بدون هیچ استایلی بود؛ حالا داخل کارت با عنوان، دکمه کامل و لینک‌های کمکی نمایش داده می‌شود #}
+{% block title %}ورود | وبلاگ من{% endblock title %}
+{% block hero %}{% endblock hero %}
 {% block content %}
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <input type="hidden" name="next" value="{{ next }}">
-    <button type="submit">ورود</button>
-    <a href="{% url "blog:password_reset" %}">فراموشی رمز عبور</a>
-    <a href="{% url "blog:register" %}">ساخت حساب کاربری</a>
-</form>
-
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-icon">⌂</div>
+        <h1>ورود به وبلاگ</h1>
+        <p class="auth-subtitle">نام کاربری و رمز عبور خود را وارد کنید.</p>
+        <form method="post" class="form-card" novalidate>
+            {% csrf_token %}
+            {{ form.as_p }}
+            <input type="hidden" name="next" value="{{ next }}">
+            <button type="submit" class="btn-main btn-block">ورود</button>
+        </form>
+        <div class="auth-links">
+            <a href="{% url 'blog:password_reset' %}">رمز عبور را فراموش کرده‌اید؟</a>
+            <a href="{% url 'blog:register' %}">ساخت حساب کاربری</a>
+        </div>
+    </div>
+</div>
 {% endblock content %}
