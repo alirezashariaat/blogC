@@ -1,0 +1,9 @@
+<span class="tk-avatar" aria-hidden="true">
+    {% if member.account.profile_pic %}
+        <img src="{{ member.account.profile_pic.url }}" width="42" height="42" loading="lazy" alt="">
+    {% elif member %}
+        {{ member.first_name|default:member.username|first|upper }}
+    {% else %}
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+    {% endif %}
+</span>

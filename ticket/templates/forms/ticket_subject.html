@@ -1,0 +1,1 @@
+{% if ticket.subject == "help" %}راهنمایی{% elif ticket.subject == "financial" %}مالی{% elif ticket.subject == "suggestion" %}پیشنهاد{% else %}{{ ticket.subject }}{% endif %}

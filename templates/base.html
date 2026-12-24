@@ -46,10 +46,10 @@
                 {# بهبود ظاهر: لینک صفحه فعلی با کلاس active و aria-current مشخص می‌شود #}
                 <ul class="nav-links">
                     <li><a href="{% url 'blog:index' %}" class="{% if url_name == 'index' %}active{% endif %}" {% if url_name == 'index' %}aria-current="page"{% endif %}>خانه</a></li>
-                    <li><a href="{% url 'blog:post_list' %}" class="{% if url_name == 'post_list' or url_name == 'post_list_by_category' or url_name == 'post_detail' %}active{% endif %}">مطالب</a></li>
-                    <li><a href="{% url 'blog:about' %}" class="{% if url_name == 'about' %}active{% endif %}">درباره ما</a></li>
+                    <li><a href="{% url 'blog:post_list' %}" class="{% if url_name == 'post_list' or url_name == 'post_list_by_category' or url_name == 'post_detail' %}active{% endif %}"{% if url_name == 'post_list' %} aria-current="page"{% endif %}>مطالب</a></li>
+                    <li><a href="{% url 'blog:about' %}" class="{% if url_name == 'about' %}active{% endif %}"{% if url_name == 'about' %} aria-current="page"{% endif %}>درباره ما</a></li>
                     {# اصلاح شد: «تماس با ما» حالا به صفحه ثبت تیکت می‌رود #}
-                    <li><a href="{% url 'ticket:ticket' %}" class="{% if url_name == 'ticket' %}active{% endif %}">تماس با ما</a></li>
+                    <li><a href="{% url 'ticket:ticket' %}" class="{% if url_name == 'ticket' %}active{% endif %}"{% if url_name == 'ticket' %} aria-current="page"{% endif %}>تماس با ما</a></li>
                 </ul>
 
                 <form class="search-box" action="{% url 'blog:post_search' %}" method="GET" role="search" aria-label="جستجوی سراسری">
@@ -69,35 +69,55 @@
                     </button>
                 </form>
 
-                {# بهبود ظاهر: بخش کاربر؛ برای کاربر لاگین‌کرده یک منوی کشویی با همه لینک‌های حساب، و برای مهمان دکمه‌های ورود و ثبت‌نام #}
-                <div class="nav-user">
-                    {% if request.user.is_authenticated %}
-                        <div class="dropdown">
-                            <button class="user-chip dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <span class="user-avatar">{{ request.user.username|first|upper }}</span>
-                                <span class="user-name">{% if request.user.first_name %}{{ request.user.first_name }}{% else %}{{ request.user.username }}{% endif %}</span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="{% url 'blog:profile' %}">پنل کاربری</a></li>
-                                <li><a class="dropdown-item" href="{% url 'blog:create_post' %}">نوشتن پست جدید</a></li>
-                                <li><a class="dropdown-item" href="{% url 'ticket:my_tickets' %}">تیکت‌های من</a></li>
-                                <li><a class="dropdown-item" href="{% url 'blog:edit_account' %}">ویرایش اطلاعات</a></li>
-                                <li><a class="dropdown-item" href="{% url 'blog:password_change' %}">تغییر رمز عبور</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li>
-                                    <form action="{% url 'blog:user_logout' %}" method="post">
-                                        {% csrf_token %}
-                                        <button type="submit" class="dropdown-item text-danger">خروج از حساب</button>
-                                    </form>
-                                </li>
-                            </ul>
-                        </div>
-                    {% else %}
+                {% if not request.user.is_authenticated %}
+                    <div class="nav-user">
                         <a href="{% url 'blog:user_login' %}" class="nav-btn nav-btn-ghost">ورود</a>
                         <a href="{% url 'blog:register' %}" class="nav-btn nav-btn-primary">ثبت‌نام</a>
-                    {% endif %}
-                </div>
+                    </div>
+                {% endif %}
             </div>
+
+            {% if request.user.is_authenticated %}
+                {% with member=request.user photo=request.user.account.profile_pic %}
+                <div class="nav-user nav-account">
+                    <div class="dropdown">
+                        <button class="user-chip dropdown-toggle" type="button" id="account-toggle"
+                                data-bs-toggle="dropdown" aria-expanded="false" aria-controls="account-menu"
+                                aria-label="منوی حساب {{ member.get_full_name|default:member.username }}">
+                            <span class="user-avatar" aria-hidden="true">
+                                {{ member.first_name|default:member.username|first|upper }}
+                                {% if photo %}
+                                    <img src="{{ photo.url }}" alt="" width="36" height="36" decoding="async">
+                                {% endif %}
+                            </span>
+                            <bdi class="user-name">{{ member.first_name|default:member.username }}</bdi>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" id="account-menu" aria-labelledby="account-toggle">
+                            <li class="account-summary">
+                                <strong><bdi>{{ member.get_full_name|default:member.username }}</bdi></strong>
+                                {% if member.get_full_name %}<bdi dir="ltr">@{{ member.username }}</bdi>{% endif %}
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'blog:profile' %}">پنل کاربری</a></li>
+                            <li><a class="dropdown-item" href="{% url 'blog:create_post' %}">نوشتن پست جدید</a></li>
+                            <li><a class="dropdown-item" href="{% url 'ticket:my_tickets' %}">تیکت‌های من</a></li>
+                            {% if perms.ticket.change_ticket %}
+                                <li><a class="dropdown-item" href="{% url 'ticket:support_tickets' %}">مدیریت تیکت‌ها</a></li>
+                            {% endif %}
+                            <li><a class="dropdown-item" href="{% url 'blog:edit_account' %}">ویرایش اطلاعات</a></li>
+                            <li><a class="dropdown-item" href="{% url 'blog:password_change' %}">تغییر رمز عبور</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form action="{% url 'blog:user_logout' %}" method="post">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item text-danger">خروج از حساب</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                {% endwith %}
+            {% endif %}
         </nav>
     </header>
     {% endwith %}
@@ -173,6 +193,15 @@
         </div>
     </footer>
     <script src="{% static 'bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+    {% if request.user.is_authenticated %}
+    <script>
+        const accountPhoto = document.querySelector('.nav-account .user-avatar img');
+        if (accountPhoto) {
+            accountPhoto.addEventListener('error', () => accountPhoto.remove(), {once: true});
+            if (accountPhoto.complete && !accountPhoto.naturalWidth) accountPhoto.remove();
+        }
+    </script>
+    {% endif %}
     {% if form or user_form or account_form %}
     <script>
         document.querySelectorAll('.form-card input[type="password"]').forEach(input => {

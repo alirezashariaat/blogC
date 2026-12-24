@@ -1,0 +1,406 @@
+آرشیو کدهای غیرفعال پروژه blogC
+27 بخش از 7 فایل
+شماره خطوط مربوط به نسخه پیش از پاک‌سازی است. علامت کامنت و تورفتگی کدها حفظ شده‌اند.
+
+فهرست بخش‌ها
+01 | blog/admin.py | نمایش تصاویر پست در پنل مدیریت با ImageInline
+02 | blog/admin.py | ثبت و تنظیم نمایش دیدگاه‌ها با CommentAdmin
+03 | blog/forms.py | فیلدهای فرم ساخت پست با دو تصویر مجزا
+04 | blog/forms.py | فرم سفارشی ورود به حساب کاربری
+05 | blog/models.py | مدل قدیمی Image، ارتباط با پست و کاربر، ساخت تصویر شاخص و حذف فایل
+06 | blog/models.py | تغییر اندازه تصویر در متد save با Pillow
+07 | blog/models.py | تغییر اندازه تصویر با ResizedImageField
+08 | blog/urls.py | مسیر ورود با ویوی سفارشی
+09 | blog/urls.py | مسیرهای قدیمی فهرست و جزئیات پست
+10 | blog/views.py | وارد کردن وابستگی‌ها و صفحه‌بندی فهرست مطالب با تابع post_list
+11 | blog/views.py | وارد کردن وابستگی‌های قبلی ویوها
+12 | blog/views.py | نمایش جزئیات پست با کلاس PostDetailView
+13 | blog/views.py | دریافت مستقیم پست هنگام ثبت دیدگاه
+14 | blog/views.py | جستجوی تمام‌متن و رتبه‌بندی با SearchQuery و SearchRank
+15 | blog/views.py | انتساب مجدد نویسنده هنگام ویرایش پست
+16 | blog/views.py | آپلود فایل و برگرداندن نشانی تصویر با مدل قدیمی Image
+17 | blog/views.py | احراز هویت و ورود با فرم سفارشی
+18 | blog/views.py | ثبت پست با دو تصویر و اتصال به نویسنده
+19 | blog/views.py | جستجوی ساده در عنوان، محتوا و توضیحات عکس‌ها
+20 | blog/views.py | ترکیب نتایج جستجوی شباهت متنی با TrigramSimilarity
+21 | blog/views.py | نمونه‌های جستجو با Q و SearchVector
+22 | blog/views.py | وزن‌دهی عنوان و محتوا و رتبه‌بندی نتیجه جستجو
+23 | blog/views.py | نمونه‌های جستجو با icontains و ترکیب نتایج با union
+24 | ticket/views.py | فرم و ویوی اولیه ثبت تیکت
+25 | ticket/views.py | ذخیره تیکت و اتصال به کاربر پیش از پیاده‌سازی گفتگو
+26 | weblog/settings.py | تنظیمات پایگاه داده محلی SQLite
+27 | weblog/settings.py | تنظیمات ارسال ایمیل به کنسول در محیط توسعه
+
+================================================================
+بخش 01 — نمایش تصاویر پست در پنل مدیریت با ImageInline
+blog/admin.py  |  خطوط 15 تا 19
+----------------------------------------------------------------
+# class ImageInline(admin.TabularInline):
+#     model = Image
+#     extra = 0
+#     readonly_fields = ['title', 'created_at']
+#     write_only_fields = ['image_file', 'description']
+
+================================================================
+بخش 02 — ثبت و تنظیم نمایش دیدگاه‌ها با CommentAdmin
+blog/admin.py  |  خطوط 49 تا 55
+----------------------------------------------------------------
+# @admin.register(Comment)
+# class CommentAdmin(admin.ModelAdmin):
+#     list_display = ['first_name', 'last_name', 'created_at', 'post', 'active']
+#     list_filter = ['created_at']
+#     date_hierarchy = 'updated_at'
+#     list_editable = ['active']
+#     list_display_links = ['first_name', 'last_name', 'created_at', 'post']
+
+================================================================
+بخش 03 — فیلدهای فرم ساخت پست با دو تصویر مجزا
+blog/forms.py  |  خطوط 64 تا 65
+----------------------------------------------------------------
+        # fields = ['title', 'category', 'content',
+        #                   'thumbnail_file', 'image_1', 'image_2']
+
+================================================================
+بخش 04 — فرم سفارشی ورود به حساب کاربری
+blog/forms.py  |  خطوط 105 تا 109
+----------------------------------------------------------------
+# class LoginForm(forms.Form):
+#     username = forms.CharField(
+#         label='نام کاربری', max_length=100, required=True)
+#     password = forms.CharField(
+#         label='رمز عبور', widget=forms.PasswordInput, max_length=200, required=True)
+
+================================================================
+بخش 05 — مدل قدیمی Image، ارتباط با پست و کاربر، ساخت تصویر شاخص و حذف فایل
+blog/models.py  |  خطوط 224 تا 259
+----------------------------------------------------------------
+# class Image(models.Model):
+#     image_file = ResizedImageField(
+#         upload_to=image_upload_path, verbose_name='تصویر پست', size=[1200, 900], quality=80, blank=True, null=True)
+
+#     title = models.CharField(
+#         max_length=150, verbose_name='عنوان', blank=True)
+#     post = models.ForeignKey(
+#         Post, on_delete=models.CASCADE, related_name='images', verbose_name='پست', null=True, blank=True)
+#     description = models.TextField(
+#         verbose_name='توضیحات', blank=True, null=True)
+#     created_at = models.DateTimeField(
+#         auto_now_add=True, verbose_name='تاریخ ایجاد')
+#     uploaded_by = models.ForeignKey(
+#         User, on_delete=models.CASCADE, null=True, blank=True, related_name='uploaded_images')
+
+#     def save(self, *args, **kwargs):
+#         super().save(*args, **kwargs)
+#         # اصلاح شد: قبلاً تامنیل پست به همان فایل عکس اشاره می‌کرد و با حذف عکس (سیگنال pre_delete) تامنیل پست خراب می‌شد؛
+#         # حالا یک کپی مستقل از فایل برای تامنیل ساخته می‌شود (که در اندازه تامنیل هم resize می‌شود)
+#         if self.post and not self.post.thumbnail_file and self.image_file:
+#             with self.image_file.open('rb') as f:
+#                 self.post.thumbnail_file.save(
+#                     os.path.basename(self.image_file.name), ContentFile(f.read()), save=False)
+#             self.post.save(update_fields=['thumbnail_file'])
+
+#     # def delete(self, *args, **kwargs):
+#     #     if self.image_file:
+#     #         self.image_file.delete(save=False)
+#     #         super().delete(*args, **kwargs)
+
+#     def __str__(self):
+#         return f"{self.title}"
+
+#     class Meta:
+#         verbose_name = 'تصویر'
+#         verbose_name_plural = 'تصاویر'
+
+================================================================
+بخش 06 — تغییر اندازه تصویر در متد save با Pillow
+blog/models.py  |  خطوط 281 تا 289
+----------------------------------------------------------------
+# برای resize کردن دو روش میتوان استفاده کرد:
+# 1. Rewrite کردن method save به صورت زیر
+    # def save(self, *args, **kwargs):
+    #     super().save(*args, **kwargs)
+
+    #     if self.image_file:
+    #         with ImagePackage.open(self.image_file.path) as img:
+    #             img.thumbnail((800, 600))
+    #             img.save(self.image_file.path)
+
+================================================================
+بخش 07 — تغییر اندازه تصویر با ResizedImageField
+blog/models.py  |  خطوط 290 تا 298
+----------------------------------------------------------------
+# 2. استفاده ار package django_resize
+# from django_resized import ResizedImageField
+#  image = ResizedImageField(
+#         size=[1200, 900],
+#         quality=80,
+#         upload_to='posts/',
+#         blank=True,
+#         null=True,
+#     )
+
+================================================================
+بخش 08 — مسیر ورود با ویوی سفارشی
+blog/urls.py  |  خط 19
+----------------------------------------------------------------
+    # path('login/', views.user_login, name='user_login'),
+
+================================================================
+بخش 09 — مسیرهای قدیمی فهرست و جزئیات پست
+blog/urls.py  |  خطوط 52 تا 53
+----------------------------------------------------------------
+    # path("posts/",views.post_list,name='post_list'),
+    # path("posts/<str:slug>/", views.PostDetailView.as_view(), name="post_detail"),
+
+================================================================
+بخش 10 — وارد کردن وابستگی‌ها و صفحه‌بندی فهرست مطالب با تابع post_list
+blog/views.py  |  خطوط 1 تا 15
+----------------------------------------------------------------
+# from multiprocessing import context
+# from django.core.paginator import Paginator
+#
+# from .models import Post
+#
+#
+# def post_list(request):
+#     posts = Post.accepted.all()
+#     paginator = Paginator(posts, 2)
+#     page_number = request.GET.get('page', 1)
+#     posts = paginator.page(page_number)
+#
+#     return render(request, 'blog/post_list.html', {'posts': posts})
+#
+#
+
+================================================================
+بخش 11 — وارد کردن وابستگی‌های قبلی ویوها
+blog/views.py  |  خطوط 18 تا 21
+----------------------------------------------------------------
+# from django.core.paginator import Paginator
+
+# from django.shortcuts import render
+# from django.template import context
+
+================================================================
+بخش 12 — نمایش جزئیات پست با کلاس PostDetailView
+blog/views.py  |  خطوط 140 تا 146
+----------------------------------------------------------------
+# class PostDetailView(DetailView):
+#     model = Post
+#     template_name = 'blog/post-detail.html'
+#     context_object_name = 'post'
+
+#     def get_queryset(self):
+#         return Post.accepted.all()
+
+================================================================
+بخش 13 — دریافت مستقیم پست هنگام ثبت دیدگاه
+blog/views.py  |  خط 167
+----------------------------------------------------------------
+    # post = Post.accepted.get(slug=slug) این خط میتواند جایگزین خط بالا باشد
+
+================================================================
+بخش 14 — جستجوی تمام‌متن و رتبه‌بندی با SearchQuery و SearchRank
+blog/views.py  |  خطوط 187 تا 202
+----------------------------------------------------------------
+# def post_search(request):
+#     query = request.GET.get('q').strip()
+#     if not query:
+#         return render(request, 'post_search.html', {'posts': [], 'q': query})
+
+#     search_query = SearchQuery(query, config='english', search_type='plain')
+#     # config='english' برای جستجو در زبان انگلیسی استفاده میشود
+
+#     vector = SearchVector('title', weight='A') + \
+#         SearchVector('content', weight='B')
+
+    # posts = Post.accepted.annotate(search=vector, rank=SearchRank(
+    #     vector, search_query)).filter(search=search_query).order_by('-rank')
+    # context = {'posts': posts, 'q': query}
+    # return render(request, 'blog/post_search.html', context)
+#################################################################
+
+================================================================
+بخش 15 — انتساب مجدد نویسنده هنگام ویرایش پست
+blog/views.py  |  خط 313
+----------------------------------------------------------------
+            # post.author = request.user
+
+================================================================
+بخش 16 — آپلود فایل و برگرداندن نشانی تصویر با مدل قدیمی Image
+blog/views.py  |  خطوط 352 تا 357
+----------------------------------------------------------------
+    # try:
+    #     image = Image.objects.create(image_file=file, uploaded_by=request.user)
+    # except Exception:
+    #     return JsonResponse({'error': {'message': 'فایل عکس معتبر نیست.'}}, status=400)
+
+    # return JsonResponse({'url': image.image_file.url})
+
+================================================================
+بخش 17 — احراز هویت و ورود با فرم سفارشی
+blog/views.py  |  خطوط 441 تا 460
+----------------------------------------------------------------
+# def user_login(request):
+#     if request.user.is_authenticated:
+#         return redirect('blog:profile')
+#     if request.method == 'POST':
+#         form = LoginForm(request.POST)
+#         if form.is_valid():
+#             cd = form.cleaned_data
+#             user = authenticate(
+#                 request, username=cd['username'], password=cd['password'])
+#             if user is not None:
+#                 if user.is_active:
+#                     login(request, user)
+#                     return redirect('blog:profile')
+#                 else:
+#                     return HttpResponse('حساب کاربری شما غیر فعال است.')
+#             else:
+#                 return HttpResponse('حساب کاربری نامعتبر است.')
+#     else:
+#         form = LoginForm()
+#         return render(request, 'blog/forms/login.html', {'form': form})
+
+================================================================
+بخش 18 — ثبت پست با دو تصویر و اتصال به نویسنده
+blog/views.py  |  خطوط 462 تا 478
+----------------------------------------------------------------
+    ########################################
+    # def create_post(request):
+    #     if request.method == 'POST':
+    #         # زمانی که فرم شامل فایل باشد از "request.FILES" استفاده میکنیم
+    #         form = CreatePostForm(request.POST, request.FILES)
+    #         if form.is_valid():
+    #             # commit false بخاطر وجود فارن کی میباشد
+    #             post = form.save(commit=False)
+    #             post.author = request.user
+    #             post.images.add(form.cleaned_data['image_1'])
+    #             post.images.add(form.cleaned_data['image_2'])
+    #             post.save()
+    #             return redirect('blog:profile')
+    #     else:
+    #         form = CreatePostForm()
+    #     return render(request, 'blog/forms/create_post.html', {'form': form})
+    #################################################################
+
+================================================================
+بخش 19 — جستجوی ساده در عنوان، محتوا و توضیحات عکس‌ها
+blog/views.py  |  خطوط 479 تا 497
+----------------------------------------------------------------
+    # کد view
+
+    # def post_search(request):
+    #     search_text = request.GET.get('q', '').strip()
+
+    #     posts = Post.accepted.none()
+
+    #     if search_text:
+    #         posts = Post.accepted.filter(
+    #             Q(title__icontains=search_text) |
+    #             Q(content__icontains=search_text) |
+    #             Q(images__description__icontains=search_text)
+    #         ).distinct()
+
+    #     return render(
+    #         request,
+    #         'blog/post_search.html',
+    #         {'posts': posts, 'q': search_text}
+    # )
+
+================================================================
+بخش 20 — ترکیب نتایج جستجوی شباهت متنی با TrigramSimilarity
+blog/views.py  |  خطوط 498 تا 505
+----------------------------------------------------------------
+    # trigram search
+    # res_1 = Post.accepted.annotate(similarity=TrigramSimilarity(
+    #     'title', search_text)).filter(similarity__gt=0.1).order_by('-similarity')
+    # res_2 = Post.accepted.annotate(similarity=TrigramSimilarity(
+    #     'content', search_text)).filter(similarity__gt=0.1).order_by('-similarity')
+    # posts = res_1 | res_2
+    # context = {'posts': posts, 'q': search_text}
+    # return render(request, 'blog/post_search.html', context)
+
+================================================================
+بخش 21 — نمونه‌های جستجو با Q و SearchVector
+blog/views.py  |  خطوط 507 تا 513
+----------------------------------------------------------------
+    # انواع مختلف جستجو در django
+    # 1. جستجو با استفاده از Q
+    # posts = Post.accepted.filter(
+    #     # دز صورت استفاده از Q باید از | برای or و & برای and استفاده شود همچنین میتوان از ~ برای not استفاده کرد
+    #     Q(title__search=query) | Q(content__search=query))
+    # posts = Post.accepted.annotate(search=SearchVector(title__search=query))
+    # weight A برای title و weight B برای content میباشد
+
+================================================================
+بخش 22 — وزن‌دهی عنوان و محتوا و رتبه‌بندی نتیجه جستجو
+blog/views.py  |  خطوط 514 تا 520
+----------------------------------------------------------------
+    # 2. جستجو با استفاده از SearchVector و SearchQuery
+
+    #     vector = SearchVector('title', weight='A') + \
+    #         SearchVector('content', weight='B')
+
+    #     posts = Post.accepted.annotate(search=vector, rank=SearchRank(
+    #         vector, search_query)).filter(search=search_query).order_by('-rank')
+
+================================================================
+بخش 23 — نمونه‌های جستجو با icontains و ترکیب نتایج با union
+blog/views.py  |  خطوط 521 تا 530
+----------------------------------------------------------------
+    # 3. سرچ ساده
+    # posts = Post.accepted.filter(
+    #     # distinct() برای جلوگیری از تکراری شدن پست ها در صورت وجود در title و content استفاده میشود
+    #     title__icontains=query, content__icontains=query).distinct()
+    # reuslt_1 = Post.accepted.filter(title__icontains=query)
+    # reuslt_2 = Post.accepted.filter(content__icontains=query)
+    # title__icontains کیس insensitive و title__contains کیس sensitive میباشد
+    # posts = reuslt_1.union(reuslt_2)
+    # posts = Post.accepted.annotate(search=vector).filter(
+    #     search=query).annotate(search=vector)
+
+================================================================
+بخش 24 — فرم و ویوی اولیه ثبت تیکت
+ticket/views.py  |  خطوط 19 تا 27
+----------------------------------------------------------------
+# def ticket(request):
+#     if request.method == 'POST':
+#         form = TicketForm(request.POST)
+#         if form.is_valid():
+#             form.save()
+#             return redirect('ticket:ticket')
+#     else:
+#         form = TicketForm()
+#     return render(request, 'forms/ticket.html', {'form': form})
+
+================================================================
+بخش 25 — ذخیره تیکت و اتصال به کاربر پیش از پیاده‌سازی گفتگو
+ticket/views.py  |  خطوط 34 تا 37
+----------------------------------------------------------------
+            # ticket_obj = form.save(commit=False)
+            # if request.user.is_authenticated:
+            #     ticket_obj.user = request.user
+            # ticket_obj.save()
+
+================================================================
+بخش 26 — تنظیمات پایگاه داده محلی SQLite
+weblog/settings.py  |  خطوط 82 تا 87
+----------------------------------------------------------------
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.sqlite3',
+#         'NAME': BASE_DIR / 'db.sqlite3',
+#     }
+# }
+
+================================================================
+بخش 27 — تنظیمات ارسال ایمیل به کنسول در محیط توسعه
+weblog/settings.py  |  خطوط 147 تا 152
+----------------------------------------------------------------
+# MAILERS = {
+#     'default': {
+#         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+#     },
+# }
+# EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

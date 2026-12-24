@@ -19,11 +19,6 @@
 
 /* Article header */
 
-.article-header {
-    padding-bottom: 28px;
-    border-bottom: 1px solid var(--line);
-}
-
 .article-label {
     display: inline-flex;
     align-items: center;
@@ -54,37 +49,92 @@
     overflow-wrap: anywhere;
 }
 
-.article-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 24px;
+/* کارت نویسنده و اطلاعات مقاله */
+.author-card {
+    padding: 18px 22px 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 5px 20px rgb(23 35 55 / 5%);
 }
 
-.meta-item {
+.author-row, .author-identity, .author-profile-link, .article-meta, .article-meta > span {
     display: flex;
     align-items: center;
-    gap: 9px;
-    color: var(--ink-soft);
-    font-size: 13px;
 }
 
-.meta-icon {
-    display: inline-flex;
-    align-items: center;
+.author-row { justify-content: space-between; gap: 12px; }
+.author-identity { gap: 14px; min-width: 0; color: var(--ink); }
+.author-avatar {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    flex: none;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #255078;
+    color: #fff;
+    font-size: 1.5rem;
+    font-weight: 800;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px #d5e5ee;
+}
+
+.author-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.author-info { min-width: 0; overflow-wrap: anywhere; line-height: 1.7; }
+.author-info strong { font-size: 1.1rem; font-weight: 800; }
+.author-identity:is(:hover, :focus-visible) strong { color: #1d4ed8; }
+.author-job { display: block; color: #52647a; font-size: .88rem; }
+.author-profile-link {
+    flex: none;
     justify-content: center;
-    width: 35px;
-    height: 35px;
-    flex-shrink: 0;
-    border-radius: 10px;
-    background: var(--surface);
-    color: var(--accent);
-    font-size: 17px;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 14px;
+    border-radius: 12px;
+    background: #e8f7f4;
+    color: #11675e;
+    font-size: .88rem;
+    font-weight: 700;
+}
+.author-profile-link:is(:hover, :focus-visible) { background: #11675e; color: white; }
+.author-bio { margin: 12px 0 0; color: #374963; font-size: .95rem; overflow-wrap: anywhere; }
+.article-meta {
+    margin-top: 14px;
+    padding: 14px 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #f7fafc;
+    color: #435570;
+    font-size: .9rem;
 }
 
-.meta-item strong {
-    color: var(--ink);
-    font-weight: 700;
+.article-meta > span {
+    flex: 1;
+    justify-content: center;
+    gap: 8px;
+    padding-inline: 8px;
+}
+
+.article-meta > span + span { border-inline-start: 1px solid #d5dfe9; }
+.article-meta svg { color: #11675e; }
+.author-card svg, .article-meta svg {
+    width: 17px;
+    height: 17px;
+    flex: none;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@media (max-width: 480px) {
+    .author-card { padding: 16px; }
+    .author-row { flex-direction: column; align-items: stretch; }
+    .article-meta { flex-direction: column; align-items: stretch; padding: 2px 16px; font-size: .85rem; }
+    .article-meta > span { flex: auto; justify-content: flex-start; padding: 8px 0; }
+    .article-meta > span + span { border-inline-start: 0; border-top: 1px solid var(--line); }
 }
 
 /* Article content */
@@ -441,10 +491,6 @@
         flex-direction: column;
     }
 
-    .meta-item {
-        font-size: 12px;
-    }
-
     .comment-card {
         gap: 11px;
     }
@@ -452,7 +498,7 @@
 /* Latest Posts */
 
 .latest-posts-section {
-    margin-top: 48px;
+    margin-top: 32px;
     padding: 28px;
     border: 1px solid var(--line);
     border-radius: 20px;
@@ -621,6 +667,4 @@ object-fit: contain;
 .article-content figure { margin-inline: auto; }
 .article-content figcaption { color: #52647a; font-size: .9rem; text-align: center; }
 .article-content img { height: auto; }
-.article-meta { row-gap: 10px; }
-.article-meta a { color: #1d51af; }
 .article-title { text-wrap: balance; }

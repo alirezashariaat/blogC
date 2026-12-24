@@ -1,35 +1,13 @@
-# from multiprocessing import context
-# from django.core.paginator import Paginator
-#
-# from .models import Post
-#
-#
-# def post_list(request):
-#     posts = Post.accepted.all()
-#     paginator = Paginator(posts, 2)
-#     page_number = request.GET.get('page', 1)
-#     posts = paginator.page(page_number)
-#
-#     return render(request, 'blog/post_list.html', {'posts': posts})
-#
-#
-
-
-# from django.core.paginator import Paginator
-
-# from django.shortcuts import render
-# from django.template import context
 # views
 # اصلاح شد: ایمپورت‌های تکراری (require_POST و query) و بی‌استفاده (DetailView، SearchQuery، HttpResponse، authenticate و ...) حذف شدند
 from django.core.paginator import Paginator
-from django.db.models import Count, Q, F, Func, Value, TextField
+from django.db.models import Count, Q, F, Func, Value, TextField, Case, When
 from django.db.models.functions import Greatest
 
 from .models import Category, Post, Account
 from django.views.generic import ListView
 from django.views.decorators.http import require_POST
 from django.shortcuts import redirect, render, get_object_or_404
-from .forms import CommentForm, CreatePostForm, UserRegForm, UserEditForm, AccountEditForm
 from django.contrib.postgres.search import TrigramSimilarity
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
@@ -40,6 +18,9 @@ from django.urls import reverse_lazy
 from django.contrib import messages
 from django.core.files.storage import default_storage
 from django.core.files.base import ContentFile
+from django.utils import timezone
+from datetime import timedelta
+from .forms import CommentForm, CreatePostForm, UserRegForm, UserEditForm, AccountEditForm, CreateCategoryForm
 from PIL import Image as PILImage
 from io import BytesIO
 from uuid import uuid4
@@ -55,28 +36,74 @@ class PostListView(ListView):
     paginate_by = 5
     template_name = 'blog/post_list.html'
     context_object_name = 'posts'
+    SORT_OPTIONS = {'newest': ('-published_at', '-id'), 'oldest': ('published_at', 'id'),
+                    'popular': ('-view_counts', '-id'), 'comments': ('-comment_count', '-id')}
 
     def get_queryset(self):
 
         queryset = Post.accepted.select_related(
             'author', 'category')
-        category_slug = self.kwargs.get('category_slug')
+        params = self.request.GET
+        sort = params.get('sort', 'newest')
+        reading_time = params.get('reading_time')
+        date = params.get('date')
+        category_slug = self.kwargs.get(
+            'category_slug') or params.get('category')
+        self.category = None
         if category_slug:
-            self.category = get_object_or_404(Category, slug=category_slug)
+            self.category = get_object_or_404(
+                Category.verified.all(), slug=category_slug)
             queryset = queryset.filter(category=self.category)
-        else:
-            self.category = None
-        return queryset
+        if reading_time == 'short':
+            queryset = queryset.filter(reading_time__lt=5)
+        elif reading_time == 'medium':
+            queryset = queryset.filter(reading_time__range=(5, 10))
+        elif reading_time == 'long':
+            queryset = queryset.filter(reading_time__gt=10)
+        date_options = {
+            'week': 7,
+            'month': 30,
+            'year': 365
+        }
+        if date in date_options:
+            start_date = timezone.now() - timedelta(
+                days=date_options[date]
+            )
+
+            queryset = queryset.filter(
+                published_at__gte=start_date
+            )
+
+        if sort == 'comments':
+            queryset = queryset.annotate(
+                comment_count=Count(
+                    'comments',
+                    filter=Q(comments__active=True)
+                )
+            )
+
+        ordering = self.SORT_OPTIONS.get(
+            sort,
+            self.SORT_OPTIONS['newest']
+        )
+
+        return queryset.order_by(*ordering)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['category'] = self.category
+        context['categories'] = Category.verified.all()
+        context['selected_sort'] = self.request.GET.get('sort', 'newest')
+        context['selected_reading_time'] = self.request.GET.get(
+            'reading_time', '')
+        context['selected_date'] = self.request.GET.get('date', '')
+
         return context
 
 
 def post_detail(request, slug):
     post = get_object_or_404(Post.accepted.select_related(
-        'author', 'category'), slug=slug)
+        'author', 'author__account', 'category'), slug=slug)
     # اصلاح شد: قبلاً با هر رفرش صفحه تعداد بازدید زیاد می‌شد؛ حالا هر پست در هر session فقط یک بار شمرده می‌شود
     viewed_posts = request.session.get('viewed_posts', [])
     if post.pk not in viewed_posts:
@@ -89,13 +116,6 @@ def post_detail(request, slug):
     comments = post.comments.filter(active=True)
     context = {'post': post, 'form': form, 'comments': comments}
     return render(request, 'blog/post-detail.html', context)
-# class PostDetailView(DetailView):
-#     model = Post
-#     template_name = 'blog/post-detail.html'
-#     context_object_name = 'post'
-
-#     def get_queryset(self):
-#         return Post.accepted.all()
 
 
 def post_comment(request, slug):
@@ -108,8 +128,14 @@ def post_comment(request, slug):
         Renders the comment form template with the form and post context.
     """
     # تمام فرم های دارای foreign key به این صورت میباشد
-    post = get_object_or_404(Post, status=Post.Status.ACCEPTED, slug=slug)
-    # post = Post.accepted.get(slug=slug) این خط میتواند جایگزین خط بالا باشد
+    post = get_object_or_404(
+        Post.accepted.select_related(
+            'author',
+            'author__account',
+            'category'
+        ),
+        slug=slug
+    )
     if request.method == 'POST':
 
         form = CommentForm(data=request.POST)
@@ -129,30 +155,14 @@ def post_comment(request, slug):
     return render(request, 'blog/post-detail.html', context)
 
 
-# def post_search(request):
-#     query = request.GET.get('q').strip()
-#     if not query:
-#         return render(request, 'post_search.html', {'posts': [], 'q': query})
-
-#     search_query = SearchQuery(query, config='english', search_type='plain')
-#     # config='english' برای جستجو در زبان انگلیسی استفاده میشود
-
-#     vector = SearchVector('title', weight='A') + \
-#         SearchVector('content', weight='B')
-
-    # posts = Post.accepted.annotate(search=vector, rank=SearchRank(
-    #     vector, search_query)).filter(search=search_query).order_by('-rank')
-    # context = {'posts': posts, 'q': query}
-    # return render(request, 'blog/post_search.html', context)
-#################################################################
-
-
 def post_search(request):
     search_text = request.GET.get('q', '').strip()
 
     posts = Post.accepted.none()
-
+    categories = Category.verified.none()
     if search_text:
+        categories = (Category.verified.filter(Q(name__icontains=search_text) | Q(description__icontains=search_text)).annotate(
+            post_count=Count('posts', filter=Q(posts__status=Post.Status.ACCEPTED))).order_by('-post_count', 'name')[:5])
         # اصلاح شد: قبلاً جستجو روی HTML خام انجام می‌شد و کلماتی مثل strong یا class همه پست‌ها را برمی‌گرداند؛
         # حالا با REGEXP_REPLACE در PostgreSQL تگ‌های HTML حذف و فقط روی متن ساده جستجو می‌شود
         plain_content = Func(
@@ -160,7 +170,7 @@ def post_search(request):
             function='REGEXP_REPLACE', output_field=TextField())
         posts = (
             Post.accepted.select_related('author', 'category')
-            .annotate(plain_content=plain_content)
+            .annotate(plain_content=plain_content).alias(verified_category_name=Case(When(category__status=Category.Status.VERIFIED, then='category__name'), default=Value(''), output_field=TextField()))
             .annotate(
                 title_similarity=TrigramSimilarity(
                     'title', search_text
@@ -170,7 +180,7 @@ def post_search(request):
                 ),
 
                 category_name_similarity=TrigramSimilarity(
-                    'category__name', search_text
+                    'verified_category_name', search_text
                 )
             )
             .annotate(
@@ -184,20 +194,21 @@ def post_search(request):
                 Q(title__icontains=search_text) |
                 Q(plain_content__icontains=search_text) |
                 Q(similarity__gt=0.05) |
-                Q(category__name__icontains=search_text)
+                Q(verified_category_name__icontains=search_text)
             )
             .order_by('-similarity', '-pk')
         )
-
     page = Paginator(posts, 10).get_page(request.GET.get('page'))
+    context = {
+        'posts': page.object_list,
+        'categories': categories,
+        'page_obj': page,
+        'q': search_text,
+    }
     return render(
         request,
         'blog/post_search.html',
-        {
-            'posts': page.object_list,
-            'page_obj': page,
-            'q': search_text,
-        }
+        context
     )
 
 
@@ -252,7 +263,6 @@ def edit_post(request, slug):
         if form.is_valid():
             post = form.save(commit=False)
             post.status = Post.Status.DRAFT  # Set the status to DRAFT when editing
-            # post.author = request.user
 
             post.save()
             # حذف شد: بلوک ست کردن دوباره thumbnail_file و save دوم؛ چون thumbnail_file جزو فیلدهای فرم است و
@@ -290,13 +300,6 @@ def editor_image_upload(request):
     except (OSError, ValueError):
         return JsonResponse({'error': {'message': 'فایل عکس معتبر نیست.'}}, status=400)
     return JsonResponse({'url': default_storage.url(path)})
-
-    # try:
-    #     image = Image.objects.create(image_file=file, uploaded_by=request.user)
-    # except Exception:
-    #     return JsonResponse({'error': {'message': 'فایل عکس معتبر نیست.'}}, status=400)
-
-    # return JsonResponse({'url': image.image_file.url})
 
 
 def view_other_profile(request, username):
@@ -360,93 +363,22 @@ def edit_account(request):
         acc_form = AccountEditForm(instance=account)
     context = {'account_form': acc_form, 'user_form': user_form}
     return render(request, 'registration/edit_account.html', context)
-# def user_login(request):
-#     if request.user.is_authenticated:
-#         return redirect('blog:profile')
-#     if request.method == 'POST':
-#         form = LoginForm(request.POST)
-#         if form.is_valid():
-#             cd = form.cleaned_data
-#             user = authenticate(
-#                 request, username=cd['username'], password=cd['password'])
-#             if user is not None:
-#                 if user.is_active:
-#                     login(request, user)
-#                     return redirect('blog:profile')
-#                 else:
-#                     return HttpResponse('حساب کاربری شما غیر فعال است.')
-#             else:
-#                 return HttpResponse('حساب کاربری نامعتبر است.')
-#     else:
-#         form = LoginForm()
-#         return render(request, 'blog/forms/login.html', {'form': form})
 
-    ########################################
-    # def create_post(request):
-    #     if request.method == 'POST':
-    #         # زمانی که فرم شامل فایل باشد از "request.FILES" استفاده میکنیم
-    #         form = CreatePostForm(request.POST, request.FILES)
-    #         if form.is_valid():
-    #             # commit false بخاطر وجود فارن کی میباشد
-    #             post = form.save(commit=False)
-    #             post.author = request.user
-    #             post.images.add(form.cleaned_data['image_1'])
-    #             post.images.add(form.cleaned_data['image_2'])
-    #             post.save()
-    #             return redirect('blog:profile')
-    #     else:
-    #         form = CreatePostForm()
-    #     return render(request, 'blog/forms/create_post.html', {'form': form})
-    #################################################################
-    # کد view
 
-    # def post_search(request):
-    #     search_text = request.GET.get('q', '').strip()
+@login_required
+def add_category(request):
+    if request.method == 'POST':
+        form = CreateCategoryForm(request.POST)
 
-    #     posts = Post.accepted.none()
+        if form.is_valid():
 
-    #     if search_text:
-    #         posts = Post.accepted.filter(
-    #             Q(title__icontains=search_text) |
-    #             Q(content__icontains=search_text) |
-    #             Q(images__description__icontains=search_text)
-    #         ).distinct()
+            category = form.save(commit=False)
+            category.author = request.user
+            category.save()
 
-    #     return render(
-    #         request,
-    #         'blog/post_search.html',
-    #         {'posts': posts, 'q': search_text}
-    # )
-    # trigram search
-    # res_1 = Post.accepted.annotate(similarity=TrigramSimilarity(
-    #     'title', search_text)).filter(similarity__gt=0.1).order_by('-similarity')
-    # res_2 = Post.accepted.annotate(similarity=TrigramSimilarity(
-    #     'content', search_text)).filter(similarity__gt=0.1).order_by('-similarity')
-    # posts = res_1 | res_2
-    # context = {'posts': posts, 'q': search_text}
-    # return render(request, 'blog/post_search.html', context)
-
-    # انواع مختلف جستجو در django
-    # 1. جستجو با استفاده از Q
-    # posts = Post.accepted.filter(
-    #     # دز صورت استفاده از Q باید از | برای or و & برای and استفاده شود همچنین میتوان از ~ برای not استفاده کرد
-    #     Q(title__search=query) | Q(content__search=query))
-    # posts = Post.accepted.annotate(search=SearchVector(title__search=query))
-    # weight A برای title و weight B برای content میباشد
-    # 2. جستجو با استفاده از SearchVector و SearchQuery
-
-    #     vector = SearchVector('title', weight='A') + \
-    #         SearchVector('content', weight='B')
-
-    #     posts = Post.accepted.annotate(search=vector, rank=SearchRank(
-    #         vector, search_query)).filter(search=search_query).order_by('-rank')
-    # 3. سرچ ساده
-    # posts = Post.accepted.filter(
-    #     # distinct() برای جلوگیری از تکراری شدن پست ها در صورت وجود در title و content استفاده میشود
-    #     title__icontains=query, content__icontains=query).distinct()
-    # reuslt_1 = Post.accepted.filter(title__icontains=query)
-    # reuslt_2 = Post.accepted.filter(content__icontains=query)
-    # title__icontains کیس insensitive و title__contains کیس sensitive میباشد
-    # posts = reuslt_1.union(reuslt_2)
-    # posts = Post.accepted.annotate(search=vector).filter(
-    #     search=query).annotate(search=vector)
+            messages.success(
+                request, 'دسته بندی شما ثبت شد و پس از تایید مدیر منتشر می‌شود.')
+            return redirect('blog:profile')
+    else:
+        form = CreateCategoryForm()
+    return render(request, 'blog/forms/create_category.html', {'form': form})

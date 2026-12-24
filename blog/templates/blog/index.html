@@ -31,6 +31,23 @@
         {% if posts %}<a class="archive-link" href="{% url 'blog:post_list' %}">مشاهدهٔ بایگانی مطالب ←</a>{% endif %}
     </section>
     <aside>
+        <section class="popular mb-4" aria-labelledby="most-viewed-title">
+            <h2 class="feed-title" id="most-viewed-title">پربازدیدترین نوشته‌ها</h2>
+            {% most_viewed_posts as viewed_posts %}
+            {% if viewed_posts %}
+                <ol class="mb-0">
+                    {% for post in viewed_posts %}
+                        <li>
+                            <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+                            <small>{{ post.view_counts }} بازدید</small>
+                        </li>
+                    {% endfor %}
+                </ol>
+                <a class="archive-link" href="{% url 'blog:post_list' %}?sort=popular">همهٔ نوشته‌ها به‌ترتیب بازدید ←</a>
+            {% else %}
+                <p class="feed-empty">هنوز بازدیدی ثبت نشده است.</p>
+            {% endif %}
+        </section>
         <section class="popular">
             <h2 class="feed-title">پربحث‌ترین نوشته‌ها</h2>
             {% most_popular_posts as popular_posts %}

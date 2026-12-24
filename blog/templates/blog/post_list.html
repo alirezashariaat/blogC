@@ -8,14 +8,22 @@
 {% endblock %}
 {% block content %}
 <div class="archive">
+    {% include "blog/partials/post_filters.html" %}
     <div class="archive-head">
-        {% if category %}<a href="{% url 'blog:post_list' %}">→ همهٔ مطالب</a>{% else %}<span>به‌ترتیب تازه‌ترین</span>{% endif %}
+        <span>{{ page_obj.paginator.count }} نوشته</span>
         {% if page_obj.has_other_pages %}<span>صفحهٔ {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}</span>{% endif %}
     </div>
     {% for post in posts %}
         {% include 'blog/partials/story.html' %}
     {% empty %}
-        <p class="feed-empty">هنوز نوشته‌ای در این بخش منتشر نشده است.</p>
+        <p class="feed-empty">
+            {% if category or selected_date or selected_reading_time %}
+                نوشته‌ای با این فیلترها پیدا نشد.
+                <a href="{% url 'blog:post_list' %}">نمایش همهٔ مطالب</a>
+            {% else %}
+                هنوز نوشته‌ای منتشر نشده است.
+            {% endif %}
+        </p>
     {% endfor %}
     {% include "blog/partials/pagination.html" %}
 </div>

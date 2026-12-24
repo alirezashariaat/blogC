@@ -42,15 +42,29 @@ class AcceptedPost(models.Manager):
         return super().get_queryset().filter(status=Post.Status.ACCEPTED)
 
 
+class VerifiedCategory(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(status=Category.Status.VERIFIED)
+
+
 class Category(models.Model):
+    class Status(models.TextChoices):
+        VERIFIED = 'VRF', 'تایید شده'
+        UN_VERIFIED = 'UN_VRF', 'تایید نشده'
     name = models.CharField(max_length=100, unique=True,
                             verbose_name="نام دسته بندی")
     slug = models.SlugField(max_length=150, unique=True,
                             allow_unicode=True, verbose_name="اسلاگ")
     description = models.TextField(
         blank=True, null=True, verbose_name="توضیحات دسته بندی")
+    status = models.CharField(max_length=6, choices=Status.choices,
+                              default=Status.UN_VERIFIED, verbose_name='وضعیت')
     created_at = models.DateTimeField(
         auto_now_add=True, verbose_name="تاریخ ایجاد")
+    author = models.ForeignKey(
+        User, on_delete=models.SET_NULL, related_name='categories', null=True, blank=True, verbose_name="ایجاد کننده")
+    objects = models.Manager()
+    verified = VerifiedCategory()
 
     def __str__(self):
         return self.name
@@ -60,7 +74,7 @@ class Category(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            base_slug = slugify(self.name, allow_unicode=True)
+            base_slug = slugify(self.name, allow_unicode=True) or 'category'
             slug = base_slug
             counter = 1
             while Category.objects.filter(slug=slug).exclude(pk=self.pk).exists():
@@ -207,44 +221,6 @@ class Comment(models.Model):
         indexes = [models.Index(fields=['first_name', 'created_at'])]
 
 
-# class Image(models.Model):
-#     image_file = ResizedImageField(
-#         upload_to=image_upload_path, verbose_name='تصویر پست', size=[1200, 900], quality=80, blank=True, null=True)
-
-#     title = models.CharField(
-#         max_length=150, verbose_name='عنوان', blank=True)
-#     post = models.ForeignKey(
-#         Post, on_delete=models.CASCADE, related_name='images', verbose_name='پست', null=True, blank=True)
-#     description = models.TextField(
-#         verbose_name='توضیحات', blank=True, null=True)
-#     created_at = models.DateTimeField(
-#         auto_now_add=True, verbose_name='تاریخ ایجاد')
-#     uploaded_by = models.ForeignKey(
-#         User, on_delete=models.CASCADE, null=True, blank=True, related_name='uploaded_images')
-
-#     def save(self, *args, **kwargs):
-#         super().save(*args, **kwargs)
-#         # اصلاح شد: قبلاً تامنیل پست به همان فایل عکس اشاره می‌کرد و با حذف عکس (سیگنال pre_delete) تامنیل پست خراب می‌شد؛
-#         # حالا یک کپی مستقل از فایل برای تامنیل ساخته می‌شود (که در اندازه تامنیل هم resize می‌شود)
-#         if self.post and not self.post.thumbnail_file and self.image_file:
-#             with self.image_file.open('rb') as f:
-#                 self.post.thumbnail_file.save(
-#                     os.path.basename(self.image_file.name), ContentFile(f.read()), save=False)
-#             self.post.save(update_fields=['thumbnail_file'])
-
-#     # def delete(self, *args, **kwargs):
-#     #     if self.image_file:
-#     #         self.image_file.delete(save=False)
-#     #         super().delete(*args, **kwargs)
-
-#     def __str__(self):
-#         return f"{self.title}"
-
-#     class Meta:
-#         verbose_name = 'تصویر'
-#         verbose_name_plural = 'تصاویر'
-
-
 class Account(models.Model):
     user = models.OneToOneField(
         User, related_name='account', on_delete=models.CASCADE)
@@ -262,23 +238,3 @@ class Account(models.Model):
     class Meta:
         verbose_name = 'حساب کاربری'
         verbose_name_plural = 'حسابهای کاربری'
-
-
-# برای resize کردن دو روش میتوان استفاده کرد:
-# 1. Rewrite کردن method save به صورت زیر
-    # def save(self, *args, **kwargs):
-    #     super().save(*args, **kwargs)
-
-    #     if self.image_file:
-    #         with ImagePackage.open(self.image_file.path) as img:
-    #             img.thumbnail((800, 600))
-    #             img.save(self.image_file.path)
-# 2. استفاده ار package django_resize
-# from django_resized import ResizedImageField
-#  image = ResizedImageField(
-#         size=[1200, 900],
-#         quality=80,
-#         upload_to='posts/',
-#         blank=True,
-#         null=True,
-#     )

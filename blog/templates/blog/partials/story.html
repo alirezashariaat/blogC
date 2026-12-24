@@ -8,7 +8,7 @@
     {% endif %}
     <div class="story-body">
         <div class="story-meta">
-            {% if post.category %}
+            {% if post.category and post.category.status == 'VRF' %}
                 <a class="story-topic" href="{{ post.category.get_absolute_url }}">{{ post.category.name }}</a>
             {% endif %}
             {% if post.published_at %}

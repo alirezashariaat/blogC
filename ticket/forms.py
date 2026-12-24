@@ -1,6 +1,6 @@
 from django import forms
 import re
-from .models import Ticket
+from .models import Ticket, TicketMessage
 
 
 class TicketForm(forms.ModelForm):
@@ -19,6 +19,13 @@ class TicketForm(forms.ModelForm):
         required=True,
         label='موضوع'
     )
+    message = forms.CharField(
+        label='متن پیام',
+        widget=forms.Textarea(attrs={
+            'rows': 5,
+            'placeholder': 'متن درخواست خود را وارد کنید',
+        })
+    )
 
     class Meta:
         """Meta information for the TicketForm.
@@ -33,8 +40,6 @@ class TicketForm(forms.ModelForm):
             'last_name': forms.TextInput(),
             'email': forms.EmailInput(),
             'phone': forms.TextInput(),
-
-            'message': forms.Textarea(),
             'subject': forms.Select(),
 
         }
@@ -48,3 +53,23 @@ class TicketForm(forms.ModelForm):
             raise forms.ValidationError('شماره موبایل معتبر نیست')
         # اصلاح شد: قبلاً در حالت معتبر چیزی return نمی‌شد و شماره تلفن به صورت None ذخیره می‌شد
         return phone
+
+
+class TicketMessageForm(forms.ModelForm):
+
+    class Meta:
+        model = TicketMessage
+        fields = ['message']
+
+        widgets = {
+            'message': forms.Textarea(attrs={
+                'rows': 2,
+                'placeholder': 'پیام خود را بنویسید...',
+            })
+        }
+
+        error_messages = {
+            'message': {
+                'required': 'متن پیام نمی‌تواند خالی باشد.',
+            }
+        }

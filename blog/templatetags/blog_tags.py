@@ -27,7 +27,8 @@ def last_post_date():
 # بهبود ظاهر: پارامتر plain برای نمایش بدون کارت و عنوان، وقتی داخل بخشی قرار می‌گیرد که خودش عنوان دارد (جلوگیری از عنوان تکراری و کارت تودرتو)
 def latest_posts(count=3, exclude_slug=None, plain=False):
     # استفاده از id سریع تر از slug میباشد اما slug برای انسان قابل فهم تر است
-    last_posts = Post.accepted.only('title', 'slug').order_by('-published_at', '-pk')
+    last_posts = Post.accepted.only(
+        'title', 'slug').order_by('-published_at', '-pk')
     if exclude_slug:
         last_posts = last_posts.exclude(slug=exclude_slug)
     last_posts = last_posts[:count]
@@ -51,3 +52,8 @@ def home_posts():
     return Post.accepted.select_related('author', 'category').order_by(
         '-published_at', '-pk'
     )[:5]
+
+
+@register.simple_tag
+def most_viewed_posts(count=3):
+    return (Post.accepted.filter(view_counts__gt=0).only('title', 'slug', 'view_counts').order_by('-view_counts', 'pk')[:count])

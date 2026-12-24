@@ -1,5 +1,5 @@
 # اضافه شد: تست‌های پایه برای باگ‌های اصلاح‌شده اپ ticket (قبلاً این فایل خالی بود)
-from django.contrib.auth.models import User
+from django.contrib.auth.models import User, Permission
 from django.test import TestCase
 from django.urls import reverse
 
@@ -28,11 +28,54 @@ class TicketTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.context['tickets']), 1)
 
-    def test_admin_can_set_responded_status(self):
-        t = Ticket.objects.create(message='m', subject='help', phone='09121234567')
-        t.response = 'پاسخ'
-        t.save()
-        self.assertEqual(t.status, Ticket.Status.INPROGRESS)
-        t.status = Ticket.Status.RESPONDED
-        t.save()
-        self.assertEqual(t.status, Ticket.Status.RESPONDED)
+
+class ChatTests(TestCase):
+    headers = {'X-Requested-With': 'XMLHttpRequest'}
+
+    def setUp(self):
+        self.owner = User.objects.create_user('owner')
+        self.agent = User.objects.create_user('agent')
+        self.agent.user_permissions.add(Permission.objects.get(
+            content_type__app_label='ticket', codename='change_ticket'))
+        self.ticket = Ticket.objects.create(user=self.owner, subject='help', phone='09121234567')
+        self.url = reverse('ticket:ticket_detail', args=[self.ticket.pk])
+        self.close = reverse('ticket:close_ticket', args=[self.ticket.pk])
+        self.client.force_login(self.owner)
+
+    def test_chat_round_trip(self):
+        page = self.client.get(self.url)
+        self.assertContains(page, self.ticket.updated_at.isoformat())
+        self.assertContains(page, 'js/ticket_chat.js')
+        version = {'version': self.ticket.updated_at.isoformat()}
+        self.assertNotIn('html', self.client.get(self.url, version, headers=self.headers).json())
+        self.client.force_login(self.agent)
+        reply = self.client.post(self.url, {'message': '<b>hi</b>'}, headers=self.headers).json()
+        self.assertEqual(reply['status'], Ticket.Status.RESPONDED)
+        self.assertIn('&lt;b&gt;hi&lt;/b&gt;', reply['html'])
+        self.client.force_login(self.owner)
+        poll = self.client.get(self.url, version, headers=self.headers).json()
+        self.assertIn('tk-support', poll['html'])
+        response = self.client.post(self.url, {'message': 'ok', 'sender_type': 'SUP'}, headers=self.headers)
+        self.assertEqual(response.json()['status'], Ticket.Status.UNRESPONDED)
+        self.assertEqual(list(self.ticket.messages.values_list('sender_type', flat=True)), ['SUP', 'USR'])
+
+    def test_invalid_and_closed(self):
+        invalid = self.client.post(self.url, {'message': '  '}, headers=self.headers)
+        self.assertEqual(invalid.status_code, 400)
+        self.assertIn('message', invalid.json()['errors'])
+        self.assertTrue(self.client.post(self.close, headers=self.headers).json()['closed'])
+        self.client.force_login(self.agent)
+        self.assertTrue(self.client.get(self.url, headers=self.headers).json()['closed'])
+        self.assertEqual(self.client.post(self.url, {'message': 'late'}, headers=self.headers).status_code, 409)
+        self.assertFalse(self.ticket.messages.exists())
+
+    def test_other_user_cannot_access_chat(self):
+        self.client.force_login(User.objects.create_user('other'))
+        self.assertEqual(self.client.get(self.url, headers=self.headers).status_code, 404)
+        for url in (self.url, self.close):
+            self.assertEqual(self.client.post(url, {'message': 'test'}, headers=self.headers).status_code, 404)
+
+    def test_without_javascript(self):
+        self.assertRedirects(self.client.post(self.url, {'message': 'ok'}), self.url)
+        self.assertRedirects(self.client.post(self.close), self.url)
+        self.assertNotContains(self.client.get(self.url), 'class="tk-compose"')

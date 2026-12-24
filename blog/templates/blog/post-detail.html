@@ -22,54 +22,68 @@
         <header class="article-header">
 
             {# بهبود ظاهر: به جای برچسب ثابت «جزئیات مقاله»، دسته‌بندی پست با لینک نمایش داده می‌شود #}
-            {% if post.category %}
+            {% if post.category and post.category.status == "VRF"%}
                 <a class="article-label" href="{{ post.category.get_absolute_url }}">{{ post.category.name }}</a>
             {% else %}
                 <span class="article-label">مقاله</span>
             {% endif %}
 
             <h1 class="article-title">{{ post.title }}</h1>
-
-            <div class="article-meta">
-
-                <div class="meta-item">
-                    <span class="meta-icon">♙</span>
-                    <span>
-                        نویسنده:
-                        <strong><a href="{% url 'blog:other_profile' post.author.username %}">
-                        {% if post.author.first_name and post.author.last_name %}
-                        {{post.author.first_name}} {{post.author.last_name}}
-                        {% else %}
-                        {{post.author}}
-
-                        {% endif %}
-                        </a></strong>
-                    </span>
-                </div>
-
-                <div class="meta-item">
-                    <span class="meta-icon">▦</span>
-                    <span>
-                        انتشار:
-                        <strong>
-                            {{ post.published_at|jformat:"%Y/%m/%d" }}
-                        </strong>
-                    </span>
-                </div>
-
-                {# بهبود ظاهر: نمایش زمان مطالعه و تعداد بازدید که در مدل بودند ولی نمایش داده نمی‌شدند #}
-                <div class="meta-item">
-                    <span class="meta-icon">◷</span>
-                    <span>زمان مطالعه: <strong>{{ post.reading_time }} دقیقه</strong></span>
-                </div>
-
-                <div class="meta-item">
-                    <span class="meta-icon">◉</span>
-                    <span>بازدید: <strong>{{ post.view_counts }}</strong></span>
-                </div>
-
-            </div>
         </header>
+
+        {% with author=post.author account=post.author.account %}
+        {% url 'blog:other_profile' author.username as profile_url %}
+        <section class="author-card" aria-label="دربارهٔ نویسنده">
+            <div class="author-row">
+                <a class="author-identity" href="{{ profile_url }}" rel="author">
+                    <span class="author-avatar" aria-hidden="true">
+                        {% if account.profile_pic %}
+                            <img src="{{ account.profile_pic.url }}" alt="" width="64" height="64" decoding="async">
+                        {% else %}
+                            {{ author.username|first|upper }}
+                        {% endif %}
+                    </span>
+                    <span class="author-info">
+                        <strong><bdi>{{ author.get_full_name|default:author.username }}</bdi></strong>
+                        {% if account.job %}<bdi class="author-job">{{ account.job }}</bdi>{% endif %}
+                    </span>
+                </a>
+                <a class="author-profile-link" href="{{ profile_url }}">
+                    مشاهدهٔ پروفایل
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+                </a>
+            </div>
+            {% if account.bio %}
+                <p class="author-bio" dir="auto">{{ account.bio|truncatewords:15 }}</p>
+            {% endif %}
+        </section>
+        {% endwith %}
+
+        <div class="article-meta" role="group" aria-label="اطلاعات مقاله">
+            {% if post.published_at %}
+                <span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="16" rx="3"/>
+                        <path d="M7 3v4m10-4v4M3 10h18"/>
+                    </svg>
+                    <span class="visually-hidden">تاریخ انتشار</span>
+                    <time dir="ltr" datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|jformat:"%Y/%m/%d" }}</time>
+                </span>
+            {% endif %}
+            <span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+                </svg>
+                {{ post.reading_time }} دقیقه مطالعه
+            </span>
+            <span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+                {{ post.view_counts }} بازدید
+            </span>
+        </div>
 
         <div class="article-content">
             {{ post.content|safe }}
@@ -92,6 +106,7 @@
 
         </footer>
     </article>
+
 <section class="latest-posts-section">
     <div class="latest-posts-heading">
         <div>

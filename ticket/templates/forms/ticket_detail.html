@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}گفتگوی تیکت شماره {{ ticket.pk }}{% endblock %}
+{% block hero %}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/my_tickets.css' %}">
+{% endblock %}
+{% block content %}
+<section class="tk tk-chat" data-version="{{ ticket.updated_at.isoformat }}">
+    {% if is_support %}
+        <a class="tk-link" href="{% url 'ticket:support_tickets' %}">→ مدیریت تیکت‌ها</a>
+    {% else %}
+        <a class="tk-link" href="{% url 'ticket:my_tickets' %}">→ تیکت‌های من</a>
+    {% endif %}
+    <div class="tk-panel">
+        <header class="tk-heading">
+            <div class="tk-info">
+                <small>تیکت شماره {{ ticket.pk }}</small>
+                <h1>{% include "forms/ticket_subject.html" %}</h1>
+            </div>
+            {% include "forms/ticket_status.html" %}
+            {% if ticket.status != "CL" %}
+                <details class="tk-close">
+                    <summary>بستن تیکت</summary>
+                    <form method="post" action="{% url 'ticket:close_ticket' ticket.pk %}">
+                        {% csrf_token %}
+                        <p>بعد از بستن تیکت، ارسال پیام جدید ممکن نیست.</p>
+                        <button type="submit">تأیید و بستن</button>
+                    </form>
+                </details>
+            {% endif %}
+        </header>
+        {% if is_support %}
+            <div class="tk-contact">
+                <strong>{% firstof ticket.user.get_full_name ticket.user.username ticket.first_name "مهمان" %}</strong>
+                {% if ticket.email %}<bdi dir="ltr">{{ ticket.email }}</bdi>{% endif %}
+                {% if ticket.phone %}<bdi dir="ltr">{{ ticket.phone }}</bdi>{% endif %}
+                {% if not ticket.user_id %}این تیکت به حساب کاربری متصل نیست. برای پاسخ از اطلاعات تماس استفاده کنید.{% endif %}
+            </div>
+        {% endif %}
+        <div class="tk-scroll" tabindex="0" role="region" aria-label="تاریخچه گفتگو">
+            <div class="tk-thread">
+                {% include "forms/partials/ticket_messages.html" %}
+            </div>
+        </div>
+        <div class="tk-feedback" role="status"></div>
+        <div class="tk-closed" {% if ticket.status != "CL" %}hidden{% endif %}>این گفتگو بسته شده است. <a class="tk-link" href="{% url 'ticket:ticket' %}">ثبت تیکت جدید</a></div>
+        {% if ticket.status != "CL" %}
+            <form method="post" class="tk-compose">
+                {% csrf_token %}
+                <div>
+                    <label class="visually-hidden" for="{{ form.message.id_for_label }}">متن پیام</label>
+                    {{ form.message }}
+                    {{ form.message.errors }}
+                    {{ form.non_field_errors }}
+                </div>
+                <button class="tk-action" type="submit">
+                    ارسال
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 3 2 12l20 9-4-9 4-9ZM18 12H3"/></svg>
+                </button>
+            </form>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{% static 'js/ticket_chat.js' %}"></script>
+{% endblock %}

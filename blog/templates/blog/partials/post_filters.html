@@ -1,0 +1,62 @@
+{% url 'blog:post_list' as archive_url %}
+<form class="post-filters" action="{{ archive_url }}" method="get" aria-label="فیلتر و مرتب‌سازی مطالب">
+    <div class="filter-heading">
+        <h2>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
+            </svg>
+            فیلتر مطالب
+        </h2>
+        <a href="{{ archive_url }}">پاک کردن همه</a>
+    </div>
+    <div class="filter-fields">
+        <label>دسته‌بندی
+            <select name="category">
+                <option value="">همهٔ دسته‌ها</option>
+                {% for item in categories %}
+                    <option value="{{ item.slug }}"{% if item.pk == category.pk %} selected{% endif %}>{{ item.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>زمان مطالعه
+            <select name="reading_time">
+                <option value="">بدون محدودیت</option>
+                <option value="short"{% if selected_reading_time == 'short' %} selected{% endif %}>کمتر از ۵ دقیقه</option>
+                <option value="medium"{% if selected_reading_time == 'medium' %} selected{% endif %}>۵ تا ۱۰ دقیقه</option>
+                <option value="long"{% if selected_reading_time == 'long' %} selected{% endif %}>بیش از ۱۰ دقیقه</option>
+            </select>
+        </label>
+        <label>تاریخ انتشار
+            <select name="date">
+                <option value="">همهٔ تاریخ‌ها</option>
+                <option value="week"{% if selected_date == 'week' %} selected{% endif %}>۷ روز اخیر</option>
+                <option value="month"{% if selected_date == 'month' %} selected{% endif %}>۳۰ روز اخیر</option>
+                <option value="year"{% if selected_date == 'year' %} selected{% endif %}>۳۶۵ روز اخیر</option>
+            </select>
+        </label>
+        <label>مرتب‌سازی
+            <select name="sort">
+                <option value="newest"{% if selected_sort == 'newest' %} selected{% endif %}>جدیدترین</option>
+                <option value="oldest"{% if selected_sort == 'oldest' %} selected{% endif %}>قدیمی‌ترین</option>
+                <option value="popular"{% if selected_sort == 'popular' %} selected{% endif %}>پربازدیدترین</option>
+                <option value="comments"{% if selected_sort == 'comments' %} selected{% endif %}>بیشترین دیدگاه</option>
+            </select>
+        </label>
+        <button type="submit">اعمال فیلتر</button>
+    </div>
+    <div class="filter-applied">
+        {% if category %}
+            <a href="{{ archive_url }}{% querystring category=None page=None %}" aria-label="حذف دستهٔ {{ category.name }}">{{ category.name }}</a>
+        {% endif %}
+        {% if selected_reading_time == 'short' or selected_reading_time == 'medium' or selected_reading_time == 'long' %}
+            <a href="{% querystring reading_time=None page=None %}" aria-label="حذف فیلتر زمان مطالعه">
+                {% if selected_reading_time == 'short' %}کمتر از ۵ دقیقه{% elif selected_reading_time == 'medium' %}۵ تا ۱۰ دقیقه{% else %}بیش از ۱۰ دقیقه{% endif %}
+            </a>
+        {% endif %}
+        {% if selected_date == 'week' or selected_date == 'month' or selected_date == 'year' %}
+            <a href="{% querystring date=None page=None %}" aria-label="حذف فیلتر تاریخ انتشار">
+                {% if selected_date == 'week' %}۷ روز اخیر{% elif selected_date == 'month' %}۳۰ روز اخیر{% else %}۳۶۵ روز اخیر{% endif %}
+            </a>
+        {% endif %}
+    </div>
+</form>

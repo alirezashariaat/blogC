@@ -1,10 +1,10 @@
-
 from django import forms
 from .models import Category, Comment, Post, Account
 from django_ckeditor_5.widgets import CKEditor5Widget
 from django.contrib.auth.models import User
 from django.contrib.auth import password_validation
 from bs4 import BeautifulSoup
+from django.utils.text import slugify
 
 
 class CommentForm(forms.ModelForm):
@@ -30,8 +30,7 @@ class CreatePostForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['content'].required = False
         self.fields['content'].widget.attrs['required'] = False
-        self.fields['category'].queryset = Category.objects.all().order_by(
-            'name')
+        self.fields['category'].queryset = Category.verified.all()
         self.fields['category'].empty_label = 'بدون دسته‌بندی'
 
     def clean_content(self):
@@ -61,8 +60,6 @@ class CreatePostForm(forms.ModelForm):
         # و صفحه‌های ساخت و ویرایش پست با خطای KeyError: 'category' کرش می‌کردند
         fields = ['title', 'category', 'content',
                   'thumbnail_file',]
-        # fields = ['title', 'category', 'content',
-        #                   'thumbnail_file', 'image_1', 'image_2']
         widgets = {'content': CKEditor5Widget(config_name='default')}
 
 
@@ -102,11 +99,6 @@ class UserRegForm(UniqueEmailMixin, forms.ModelForm):
         return cd.get('password2')
 
     # حذف شد: تعریف تکراری دوم clean_email (عین همین متد بالاتر تعریف شده بود)
-# class LoginForm(forms.Form):
-#     username = forms.CharField(
-#         label='نام کاربری', max_length=100, required=True)
-#     password = forms.CharField(
-#         label='رمز عبور', widget=forms.PasswordInput, max_length=200, required=True)
 
 
 class UserEditForm(UniqueEmailMixin, forms.ModelForm):
@@ -119,3 +111,19 @@ class AccountEditForm(forms.ModelForm):
     class Meta:
         model = Account
         fields = ['bio', 'date_of_birth', 'profile_pic', 'job']
+
+
+class CreateCategoryForm(forms.ModelForm):
+    def clean_name(self):
+        name = self.cleaned_data['name']
+        if not slugify(name, allow_unicode=True):
+            raise forms.ValidationError(
+                'نام دسته‌بندی نمی‌تواند خالی یا فقط شامل کاراکترهای غیرقابل استفاده باشد.')
+        if Category.objects.filter(name__iexact=name).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError(
+                'دسته‌بندی با این نام قبلاً در سیستم ثبت شده است.')
+        return name
+
+    class Meta:
+        model = Category
+        fields = ['name', 'description',]

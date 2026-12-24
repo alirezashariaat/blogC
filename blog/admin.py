@@ -12,13 +12,6 @@ class CommentInline(admin.StackedInline):
                        'content', 'created_at', 'updated_at']
 
 
-# class ImageInline(admin.TabularInline):
-#     model = Image
-#     extra = 0
-#     readonly_fields = ['title', 'created_at']
-#     write_only_fields = ['image_file', 'description']
-
-
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
     inlines = [CommentInline]
@@ -37,14 +30,11 @@ class AccountAdmin(admin.ModelAdmin):
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ['name', 'slug']
-    search_fields = ['name', 'description']
-    prepopulated_fields = {'slug': ('name',)}
+    list_display = ['name', 'slug', 'author', 'status', 'created_at']
+    list_filter = ['status', 'created_at']
+    list_editable = ['status']
 
-# @admin.register(Comment)
-# class CommentAdmin(admin.ModelAdmin):
-#     list_display = ['first_name', 'last_name', 'created_at', 'post', 'active']
-#     list_filter = ['created_at']
-#     date_hierarchy = 'updated_at'
-#     list_editable = ['active']
-#     list_display_links = ['first_name', 'last_name', 'created_at', 'post']
+    search_fields = ['name', 'description', 'author__username']
+
+    prepopulated_fields = {'slug': ('name',)}
+    ordering = ['-created_at']

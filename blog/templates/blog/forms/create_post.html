@@ -18,12 +18,15 @@
     <div class="create-post-header">
         {% if is_edit %}
             <h1>ویرایش پست «{{ post.title }}»</h1>
+
             {# اضافه شد: هشدار اینکه پست بعد از ویرایش پیش‌نویس می‌شود (ویوی edit_post وضعیت را DRAFT می‌کند) #}
             <p class="edit-warning">توجه: پس از ذخیره تغییرات، پست به حالت پیش‌نویس برمی‌گردد و تا تایید دوباره مدیر نمایش داده نمی‌شود.</p>
         {% else %}
             <h1>ایجاد پست جدید</h1>
+
             <p>نوشتهٔ شما پس از تأیید مدیر منتشر می‌شود.</p>
         {% endif %}
+
     </div>
 
     <form method="post"
@@ -33,6 +36,8 @@
         {% csrf_token %}
 
         {{ form.as_p }}
+        <a href="{% url "blog:add_category" %}" target="_blank" rel="noopener" class="btn-soft">اضافه کردن دسته بندی</a>
+
         <div class="cover-hint">
             <img id="thumbnail-preview" alt="پیش‌نمایش تصویر شاخص"
                  {% if post.thumbnail_file %}src="{{ post.thumbnail_file.url }}"{% else %}hidden{% endif %}>

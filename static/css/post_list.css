@@ -1,6 +1,74 @@
 main { max-width: 1232px; }
 .content-wrapper { background: transparent; padding: 0; border: 0; box-shadow: none; }
 .archive, .search-results { max-width: 940px; margin: auto; }
+.post-filters {
+    padding: clamp(16px, 2vw, 24px);
+    margin-bottom: 22px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: 0 6px 24px #17233708;
+}
+.filter-heading, .filter-heading h2, .filter-applied {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.filter-heading { justify-content: space-between; margin-bottom: 16px; }
+.filter-heading h2 { font-size: 1.05rem; font-weight: 800; margin: 0; color: var(--ink); }
+.filter-heading svg { color: #2056bd; }
+.filter-heading a, .archive .feed-empty a { color: #2056bd; font-size: .88rem; font-weight: 600; }
+.filter-heading a:hover, .archive .feed-empty a:hover { text-decoration: underline; }
+.filter-fields {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    align-items: end;
+    gap: 14px;
+}
+.filter-fields label { min-width: 0; font-weight: 600; font-size: .87rem; }
+.filter-fields select, .filter-fields button {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 11px;
+    font-size: .91rem;
+    cursor: pointer;
+}
+.filter-fields select {
+    display: block;
+    background: #f7f9fc;
+    border: 1px solid #cbd6e5;
+    color: var(--ink);
+    padding: 6px 8px;
+    margin-top: 5px;
+    font-weight: 400;
+    text-overflow: ellipsis;
+}
+.filter-fields button { color: white; font-weight: 700; border: 0; background: #2056bd; padding: 8px 18px; }
+.filter-fields button:hover { background: #184398; }
+.post-filters :focus-visible { outline: 3px solid #3475de; outline-offset: 3px; }
+.filter-applied:has(a) { margin-top: 16px; }
+.filter-applied a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 13px;
+    border-radius: 24px;
+    background: #e5f7f1;
+    color: #11675e;
+    font-size: .85rem;
+    font-weight: 600;
+}
+.filter-applied a::after { content: "×"; font-size: 1.2rem; line-height: 1; }
+.filter-applied a:hover { background: #c8eee4; }
+@media (max-width: 900px) {
+    .filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .filter-fields button { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+    .filter-fields { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .filter-fields select { font-size: 1rem; }
+}
 .archive-head, .story-links, .story-meta {
     display: flex;
     align-items: center;

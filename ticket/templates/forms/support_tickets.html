@@ -1,0 +1,11 @@
+{% extends "forms/my_tickets.html" %}
+{% block title %}مدیریت تیکت‌ها{% endblock %}
+{% block heading %}مدیریت تیکت‌ها{% endblock %}
+{% block filters %}
+<nav class="tk-filters" aria-label="فیلتر وضعیت تیکت">
+    <a href="{% url 'ticket:support_tickets' %}" {% if not selected_status %}aria-current="page"{% endif %}>همه</a>
+    {% for value, label in statuses %}
+        <a href="?status={{ value }}" {% if selected_status == value %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+</nav>
+{% endblock %}

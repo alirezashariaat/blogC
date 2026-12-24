@@ -18,20 +18,39 @@
 <div class="search-results">
     <header class="search-header">
         <form method="get" role="search" aria-label="جستجوی مطالب">
-            <input type="search" name="q" value="{{ q }}" dir="auto" required
-                   aria-label="عبارت جستجو" placeholder="عنوان، موضوع یا بخشی از متن">
+            <input type="search" name="q" value="{{ q }}" dir="auto" required enterkeyhint="search"
+                   aria-label="عبارت جستجو" placeholder="عنوان، دسته‌بندی یا بخشی از متن">
             <button class="btn-main" type="submit">جستجو</button>
         </form>
-        {% if posts %}
-            <p>{{ page_obj.start_index }} تا {{ page_obj.end_index }} از {{ page_obj.paginator.count }} نتیجه</p>
-        {% endif %}
     </header>
+
+    {% if categories %}
+        <section class="related-categories" aria-labelledby="related-title">
+            <h2 id="related-title">دسته‌بندی‌های مرتبط</h2>
+            <ul class="category-list">
+                {% for category in categories %}
+                    <li>
+                        <a class="category-item" href="{{ category.get_absolute_url }}">
+                            <bdi>{{ category.name }}</bdi>
+                            <span class="category-count">{{ category.post_count }} مطلب</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    {% if posts %}
+        <p class="search-summary">{{ page_obj.start_index }} تا {{ page_obj.end_index }} از {{ page_obj.paginator.count }} مطلب</p>
+    {% endif %}
 
     {% for post in posts %}
         {% include 'blog/partials/story.html' %}
     {% empty %}
         <div class="search-empty">
-            {% if q %}
+            {% if categories %}
+                مطلبی با این عبارت پیدا نشد. دسته‌بندی‌های مرتبط را بررسی کنید.
+            {% elif q %}
                 نتیجه‌ای پیدا نشد. عبارت کوتاه‌تری را امتحان کنید.
             {% else %}
                 عبارت موردنظر خود را جستجو کنید.

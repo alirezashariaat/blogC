@@ -16,7 +16,6 @@ urlpatterns = [
     path("posts/category/<str:category_slug>/",
          views.PostListView.as_view(), name='post_list_by_category'),
     path("search/", views.post_search, name='post_search'),
-    # path('login/', views.user_login, name='user_login'),
     path('login/',  auth_views.LoginView.as_view(template_name='registration/login.html'),
          name='user_login'),
     path('logout/',  auth_views.LogoutView.as_view(), name='user_logout'),
@@ -28,6 +27,7 @@ urlpatterns = [
     path("profile/edit_post/<str:slug>/", views.edit_post, name='edit_post'),
     path('editor/upload/', views.editor_image_upload, name='editor_image_upload'),
     path('profile/<str:username>/', views.view_other_profile, name='other_profile'),
+    path('add_category/', views.add_category, name='add_category'),
     # اصلاح شد: success_url=password_change_done حذف شد؛ آن صفحه لاگین لازم دارد ولی کاربر بعد از تغییر رمز logout می‌شود و هیچ‌وقت آن را نمی‌دید.
     # حالا success_url خود کلاس (صفحه ورود) همراه با پیام استفاده می‌شود
     path('password-change/', views.CustomPasswordChange.as_view(template_name='registration/password_change.html'),
@@ -47,7 +47,4 @@ urlpatterns = [
     path('profile_edit/', views.edit_account, name='edit_account'),
 
 
-
-    # path("posts/",views.post_list,name='post_list'),
-    # path("posts/<str:slug>/", views.PostDetailView.as_view(), name="post_detail"),
 ]

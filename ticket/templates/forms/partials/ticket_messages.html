@@ -1,0 +1,17 @@
+{% for msg in ticket_messages %}
+    {% ifchanged msg.created_at.date %}
+        <div class="tk-day"><time datetime="{{ msg.created_at|date:'Y-m-d' }}">{{ msg.created_at|date:"Y/m/d" }}</time></div>
+    {% endifchanged %}
+    <article class="tk-message {% if msg.sender_type == 'SUP' %}tk-support{% endif %}">
+        {% include "forms/ticket_avatar.html" with member=msg.sender only %}
+        <div class="tk-bubble">
+            <header>
+                <strong>{% if msg.sender_id == request.user.pk %}شما{% elif msg.sender_type == "SUP" %}پشتیبانی{% else %}{% firstof msg.sender.get_full_name msg.sender.username ticket.first_name "کاربر" %}{% endif %}</strong>
+                <time dir="ltr" datetime="{{ msg.created_at|date:'c' }}">{{ msg.created_at|date:"H:i" }}</time>
+            </header>
+            <p dir="auto">{{ msg.message }}</p>
+        </div>
+    </article>
+{% empty %}
+    <p class="tk-empty">هنوز پیامی در این گفتگو ثبت نشده.</p>
+{% endfor %}

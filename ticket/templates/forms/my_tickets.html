@@ -1,36 +1,60 @@
 {% extends "base.html" %}
 {% load static %}
-{# اضافه شد: تمپلیت لیست تیکت‌های کاربر؛ ویو my_tickets به این فایل نیاز داشت ولی وجود نداشت #}
-
-{% block title %}تیکت‌های من{% endblock title %}
-{% block hero %}{% endblock hero %}
-
+{% block title %}تیکت‌های من{% endblock %}
+{% block hero %}{% endblock %}
 {% block extra_head %}
-    {# اصلاح شد: CSS این صفحه از داخل تمپلیت به فایل static/css/my_tickets.css منتقل شد #}
-    <link rel="stylesheet" href="{% static 'css/my_tickets.css' %}">
-{% endblock extra_head %}
+<link rel="stylesheet" href="{% static 'css/my_tickets.css' %}">
+{% endblock %}
 
 {% block content %}
-<div class="page">
-    <div class="page-head">
-        <h1>تیکت‌های من</h1>
-        <a href="{% url 'ticket:ticket' %}">ثبت تیکت جدید</a>
+<section class="tk">
+    <header class="tk-heading">
+        <h1>{% block heading %}تیکت‌های من{% endblock %}</h1>
+        {% if statuses %}
+            <a class="tk-link" href="{% url 'ticket:my_tickets' %}">تیکت‌های من</a>
+        {% else %}
+            <a class="tk-action" href="{% url 'ticket:ticket' %}"><span aria-hidden="true">＋</span> ثبت تیکت جدید</a>
+        {% endif %}
+    </header>
+    {% block filters %}{% endblock %}
+    <div class="tk-summary">
+        <strong>{{ tickets.paginator.count }} تیکت</strong>
+        <span>به ترتیب آخرین فعالیت</span>
     </div>
-
     {% for ticket in tickets %}
-        <div class="ticket-card">
-            <h3>{{ ticket.get_subject_display|default:ticket.subject }}</h3>
-            <div class="ticket-meta">{{ ticket.created_at|date:"Y/m/d H:i" }} · {{ ticket.get_status_display }}</div>
-            <p>{{ ticket.message|linebreaksbr }}</p>
-            {% if ticket.response %}
-                <div class="ticket-response">
-                    <strong>پاسخ:</strong>
-                    <p>{{ ticket.response|linebreaksbr }}</p>
-                </div>
+        <a class="tk-row" href="{% url 'ticket:ticket_detail' ticket.pk %}">
+            {% if statuses %}
+                {% include "forms/ticket_avatar.html" with member=ticket.user only %}
+            {% else %}
+                <span class="tk-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z M8 9h8 M8 13h5"/></svg>
+                </span>
             {% endif %}
-        </div>
+            <div class="tk-info">
+                <strong>{% include "forms/ticket_subject.html" %}</strong>
+                <span class="tk-id">شماره {{ ticket.pk }}</span>
+                {% if statuses %}
+                    <div class="tk-name"><bdi>{% firstof ticket.user.get_full_name ticket.user.username ticket.first_name "مهمان" %}</bdi></div>
+                {% endif %}
+            </div>
+            {% include "forms/ticket_status.html" %}
+            <div class="tk-meta">
+                <span>{{ ticket.message_count }} پیام</span>
+                <time dir="ltr" datetime="{{ ticket.updated_at|date:'c' }}">{{ ticket.updated_at|date:"Y/m/d · H:i" }}</time>
+            </div>
+            <span class="tk-open">مشاهده گفتگو <span aria-hidden="true">←</span></span>
+        </a>
     {% empty %}
-        <p class="empty">هنوز تیکتی ثبت نکرده‌اید.</p>
+        <div class="tk-empty">
+            {% if statuses %}تیکتی با این وضعیت پیدا نشد.{% else %}هنوز تیکتی ثبت نکردی. برای شروع گفتگو، تیکت جدید ثبت کن.{% endif %}
+        </div>
     {% endfor %}
-</div>
-{% endblock content %}
+    {% if tickets.has_other_pages %}
+        <nav class="tk-pages" aria-label="صفحه‌های تیکت">
+            {% if tickets.has_previous %}<a class="tk-link" href="{% querystring page=tickets.previous_page_number %}">صفحه قبل</a>{% endif %}
+            <span>صفحه {{ tickets.number }} از {{ tickets.paginator.num_pages }}</span>
+            {% if tickets.has_next %}<a class="tk-link" href="{% querystring page=tickets.next_page_number %}">صفحه بعد</a>{% endif %}
+        </nav>
+    {% endif %}
+</section>
+{% endblock %}

@@ -79,12 +79,6 @@ WSGI_APPLICATION = 'weblog.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     }
-# }
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
@@ -144,12 +138,6 @@ CK_EDITOR_5_UPLOAD_FILE_VIEW_NAME = 'blog:editor_image_upload'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-# MAILERS = {
-#     'default': {
-#         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-#     },
-# }
-# EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 EMAIL_BACKEND = 'blog.email_backend.ReadableConsoleEmailBackend'
 
 # حذف شد: TINYMCE_DEFAULT_CONFIG که استفاده نمی‌شد (ادیتور پروژه CKEditor 5 است)
