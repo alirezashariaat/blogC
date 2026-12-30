@@ -12,22 +12,39 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+import tomllib
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+# تنظیمات خصوصی از محیط یا فایل محلیِ خارج از گیت خوانده می‌شوند.
+LOCAL_SETTINGS_PATH = BASE_DIR / 'local-settings.toml'
+try:
+    with LOCAL_SETTINGS_PATH.open('rb') as config:
+        LOCAL_SETTINGS = tomllib.load(config)
+except FileNotFoundError:
+    LOCAL_SETTINGS = {}
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-3mso0j0f_8fb8jg!8xr119&^vhs^!$@c7_y_))qm3%dctra#7+'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+def config_value(name, default=''):
+    return os.environ.get(name, LOCAL_SETTINGS.get(name, default))
 
-ALLOWED_HOSTS = []
+
+SECRET_KEY = config_value('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    raise ImproperlyConfigured('Set DJANGO_SECRET_KEY in the environment or local-settings.toml.')
+
+# حالت توسعه باید صریحاً فعال شود. میزبان‌های مجاز با کاما جدا می‌شوند.
+DEBUG = config_value('DJANGO_DEBUG', 'false').strip().lower() in {'1', 'true', 'yes', 'on'}
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in config_value('DJANGO_ALLOWED_HOSTS').split(',')
+    if host.strip()
+]
 
 
 # Application definition
@@ -78,15 +95,15 @@ WSGI_APPLICATION = 'weblog.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
-
+# رمز PostgreSQL فقط از محیط یا فایل تنظیمات محلی خوانده می‌شود.
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'weblog_db',
-        'USER': 'weblog_admin',
-        'PASSWORD': 'Alireza1234',
-        'HOST': 'localhost',
-        'PORT': '5432'
+        'NAME': config_value('DB_NAME', 'weblog_db'),
+        'USER': config_value('DB_USER', 'weblog_admin'),
+        'PASSWORD': config_value('DB_PASSWORD'),
+        'HOST': config_value('DB_HOST', 'localhost'),
+        'PORT': config_value('DB_PORT', '5432'),
     }
 }
 

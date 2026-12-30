@@ -1,0 +1,10 @@
+# این فایل را با نام local-settings.toml برای اجرای محلی کپی کنید.
+DJANGO_SECRET_KEY = ""
+DJANGO_DEBUG = "true"
+DJANGO_ALLOWED_HOSTS = "localhost,127.0.0.1"
+
+DB_NAME = "weblog_db"
+DB_USER = "weblog_admin"
+DB_PASSWORD = ""
+DB_HOST = "localhost"
+DB_PORT = "5432"

@@ -27,6 +27,8 @@ pipeline:
             shell: bash
             script: |-
               export CI=true
+              # Generate an ephemeral Django key for this test run.
+              export DJANGO_SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
               mkdir -p .harness/reports
               cat > test_settings.py << 'EOF'
               from weblog.settings import *

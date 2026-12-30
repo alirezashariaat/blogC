@@ -14,9 +14,21 @@ media/
 
 # دیتابیس و فایل‌های محلی
 db.sqlite3
+db.sqlite3-journal
+db.sqlite3-shm
+db.sqlite3-wal
+/weblog_db.json
 *.log
 .env
+.env.*
+!.env.example
+/local-settings.toml
 
 # تنظیمات IDE
 .idea/
 .vscode/
+
+# فایل‌های محلی و خروجی‌های خارج از برنامهٔ وبلاگ
+/commented_code.txt
+/output/
+/persian_recommender/
